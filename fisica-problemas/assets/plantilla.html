@@ -1,0 +1,1607 @@
+<title>Movimiento Parabólico</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: app de una columna (máx. 720px) sobre papel milimetrado, barra de navegación inferior fija y un reproductor de sesión a pantalla completa. */
+:root{
+  --bg:#eef3f6; --surface:#ffffff; --surface-2:#f5f8fa; --ink:#132238; --muted:#566a80; --line:#d3dde6; --grid:rgba(27,111,138,.07);
+  --accent:#1b6f8a; --accent-soft:#dcedf3; --on-accent:#ffffff; --flame:#e2702a; --flame-soft:#fbe7d8;
+  --good:#23845a; --good-soft:#dcf1e6; --bad:#c13d36; --bad-soft:#f8e0de; --ice:#3a86c8;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:14px;
+  --c1:#1b6f8a; --c1s:#d8ecf3; --c2:#6a4bd6; --c2s:#e7e1fb; --c3:#1d8a5c; --c3s:#d9f1e5; --c4:#cf3f6b; --c4s:#fbe0e8; --c5:#b97a00; --c5s:#fbefd2;
+  --deco-op:.5; --glass:rgba(255,255,255,.55); --glass2:rgba(255,255,255,.78);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1520; --surface:#152131; --surface-2:#1a283a; --ink:#e4ecf4; --muted:#93a5ba; --line:#2a3b50; --grid:rgba(79,179,207,.07);
+  --accent:#55b6d2; --accent-soft:#163847; --on-accent:#0b1520; --flame:#f08a45; --flame-soft:#3a2516;
+  --good:#4cc38a; --good-soft:#153526; --bad:#ef6f66; --bad-soft:#3b1b1a; --ice:#7cb8ec; --c1:#55b6d2; --c1s:#14313d; --c2:#a38cff; --c2s:#251d45; --c3:#4cc38a; --c3s:#13301f; --c4:#ff7a9c; --c4s:#3a1823; --c5:#f2b73c; --c5s:#352812; --deco-op:.38; --glass:rgba(0,0,0,.2); --glass2:rgba(0,0,0,.28); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1520; --surface:#152131; --surface-2:#1a283a; --ink:#e4ecf4; --muted:#93a5ba; --line:#2a3b50; --grid:rgba(79,179,207,.07);
+  --accent:#55b6d2; --accent-soft:#163847; --on-accent:#0b1520; --flame:#f08a45; --flame-soft:#3a2516;
+  --good:#4cc38a; --good-soft:#153526; --bad:#ef6f66; --bad-soft:#3b1b1a; --ice:#7cb8ec; --c1:#55b6d2; --c1s:#14313d; --c2:#a38cff; --c2s:#251d45; --c3:#4cc38a; --c3s:#13301f; --c4:#ff7a9c; --c4s:#3a1823; --c5:#f2b73c; --c5s:#352812; --deco-op:.38; --glass:rgba(0,0,0,.2); --glass2:rgba(0,0,0,.28); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+sub,sup{line-height:0}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* fondo decorativo */
+.deco{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:var(--deco-op)}
+.deco svg{width:100%;height:100%;display:block}
+.deco .fx{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic;fill:var(--muted)}
+.top,main,nav.tabs,#player{position:relative;z-index:1}
+nav.tabs{position:fixed}
+#player{position:fixed}
+.top{position:sticky}
+body.playing main,body.playing .top,body.playing nav.tabs{visibility:hidden}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.deco .ball{animation:drift 6s ease-in-out infinite}
+.deco .ball:nth-of-type(2n){animation-duration:8s}
+/* colores por bloque */
+.b1{--bc:var(--c1);--bcs:var(--c1s)} .b2{--bc:var(--c2);--bcs:var(--c2s)} .b3{--bc:var(--c3);--bcs:var(--c3s)} .b4{--bc:var(--c4);--bcs:var(--c4s)} .b5{--bc:var(--c5);--bcs:var(--c5s)}
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface)}
+.top::after{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c4),var(--flame),var(--c5),var(--c3))}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:auto}
+.brand svg{flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono);font-weight:600;font-size:14px;padding:4px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pill.flame{color:var(--flame);background:var(--flame-soft);border-color:transparent}
+.pill.ice{color:var(--ice)}
+.pill.dim{color:var(--muted)}
+
+main{padding-block:20px 110px}
+.view{display:flex;flex-direction:column;gap:18px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;background:var(--accent);color:var(--on-accent);box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 60%,#000);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* Hoy */
+.notice{border-left:4px solid var(--ice);background:var(--surface);padding:12px 14px;border-radius:10px;font-size:15px}
+
+/* Aprender */
+.toc{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.toc a{flex:none;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;white-space:nowrap}
+.lesson{display:flex;flex-direction:column;gap:12px;scroll-margin-top:80px}
+.lesson h2{font-size:22px;display:flex;gap:10px;align-items:baseline}
+.lesson h2 .num{font-family:var(--f-mono);font-size:13px;font-weight:600;color:#fff;background:var(--lc,var(--c1));border-radius:8px;padding:3px 7px;align-self:center}
+.lesson{border-top:4px solid var(--lc,var(--c1))}
+.lesson:nth-of-type(5n+1){--lc:var(--c1)}.lesson:nth-of-type(5n+2){--lc:var(--c2)}.lesson:nth-of-type(5n+3){--lc:var(--c3)}.lesson:nth-of-type(5n+4){--lc:var(--c4)}.lesson:nth-of-type(5n){--lc:var(--c5)}
+.toc a:hover{border-color:var(--c2);color:var(--c2)}
+.lesson p,.lesson li{max-width:65ch}
+.lesson ul,.lesson ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.formulas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.formulas>div:first-child{background:var(--c1s)}.formulas>div:last-child{background:var(--c4s)}
+.formulas>div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.formulas h3{font-size:15px;margin-bottom:6px}
+.f{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:18px;font-style:italic;white-space:nowrap}
+.f .u{font-style:normal}
+.fbox{display:inline-block;border:1.5px solid var(--ink);padding:3px 10px;border-radius:4px;margin:3px 6px 3px 0}
+.callout{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.callout.warn{background:var(--flame-soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tscroll{overflow-x:auto}
+.lab{display:grid;gap:14px}
+.sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sliders label{display:flex;flex-direction:column;gap:4px;font-size:14px;min-width:0}
+.sliders .lt{display:flex;justify-content:space-between;gap:8px}
+.sliders output{font-family:var(--f-mono);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.readouts div{background:var(--surface-2);border-radius:10px;padding:8px 10px;min-width:0}
+.readouts span{display:block;font-size:12px;color:var(--muted)}
+.readouts b{font-family:var(--f-mono);font-size:16px;font-variant-numeric:tabular-nums}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.minis figure{margin:0;background:var(--surface-2);border-radius:10px;padding:8px;min-width:0}
+.minis figcaption{font-size:13px;font-weight:700;margin-bottom:2px}
+.minis canvas{width:100%;height:96px;display:block}
+canvas.scene{width:100%;height:230px;display:block;border-radius:12px;background:var(--surface-2)}
+.errlist{counter-reset:e;list-style:none;padding:0!important}
+.errlist li{background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.errlist b{color:var(--bad)}
+
+/* Teoría */
+.decide{display:flex;flex-wrap:wrap;gap:8px}
+.decide button{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:14px;text-align:left}
+.decide button[aria-pressed=true]{border-color:var(--c2);background:var(--c2s);color:var(--c2);font-weight:700}
+.dans{background:var(--c2s);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:15px}
+.dans a{color:var(--c2);font-weight:700}
+.model{display:flex;flex-direction:column;gap:14px;border-top:5px solid var(--bc);scroll-margin-top:80px}
+.mhead{display:flex;gap:12px;align-items:center}
+.mnum{flex:none;width:40px;height:40px;border-radius:12px;background:var(--bc);color:#fff;display:grid;place-items:center;font-family:var(--f-mono);font-weight:600}
+.model h2{font-size:22px}
+.model h3{font-size:15px;color:var(--bc);margin-bottom:6px;font-family:var(--f-body)}
+.model p,.model li{max-width:65ch}
+.model ul,.model ol{margin:0;padding-left:20px;display:grid;gap:5px}
+.mform{background:var(--bcs);border-radius:12px;padding:10px 12px;overflow-x:auto}
+.mform .fbox{border-color:var(--bc)}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mgrid>div{min-width:0}
+details.mex{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface-2)}
+details.mex summary{font-weight:700;cursor:pointer;color:var(--bc)}
+details.mex[open] summary{margin-bottom:8px}
+details.mex .sstep{margin-top:8px}
+.model .eq{white-space:normal;overflow-wrap:anywhere;padding-left:0}
+.mbtn{align-self:flex-start;background:var(--bc);box-shadow:0 3px 0 color-mix(in srgb,var(--bc) 60%,#000)}
+.vecbox{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:14px;align-items:center}
+.vecbox canvas{width:100%;height:220px;display:block;background:var(--surface-2);border-radius:12px}
+.vecbox .sliders{grid-template-columns:1fr}
+.shortcuts{display:grid;gap:10px}
+.shortcuts>div{background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.shortcuts b.ok{color:var(--good)} .shortcuts b.no{color:var(--bad)}
+@media (max-width:640px){.mgrid,.vecbox{grid-template-columns:1fr}}
+/* Practicar */
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.blockcard{border-top:5px solid var(--bc,var(--line))!important;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 3px 0 var(--line);min-width:0}
+.blockcard:hover{border-color:var(--bc,var(--accent));background:var(--bcs,var(--surface))}
+.blockcard .roman{font-family:var(--f-mono);font-size:13px;color:var(--bc,var(--accent));font-weight:600}
+.blockcard h3{font-size:17px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.plist button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.plist button b{font-family:var(--f-mono);font-size:13px;color:var(--bc,var(--accent))}
+.plist button{border-left:4px solid var(--bc,var(--line))!important}
+.plist button.solved{border-color:var(--good)}
+
+/* Progreso */
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:700}
+nav.tabs a[aria-current=page]{color:var(--tc)}
+nav.tabs a[aria-current=page] svg{background:var(--tcs);border-radius:10px;padding:2px 8px;width:40px;box-sizing:content-box}
+nav.tabs a[data-tab=hoy]{--tc:var(--flame);--tcs:var(--flame-soft)}nav.tabs a[data-tab=aprender]{--tc:var(--c2);--tcs:var(--c2s)}nav.tabs a[data-tab=practicar]{--tc:var(--c1);--tcs:var(--c1s)}nav.tabs a[data-tab=teoria]{--tc:var(--c4);--tcs:var(--c4s)}nav.tabs a[data-tab=progreso]{--tc:var(--c3);--tcs:var(--c3s)}
+nav.tabs svg{width:24px;height:24px}
+
+/* Sesión */
+#player{position:fixed;inset:0;z-index:40;background:transparent;overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.phead{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.phead .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.xbtn{border:0;background:none;padding:6px;border-radius:8px;color:var(--muted)}
+.ptrack{flex:1;height:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ptrack span{display:block;height:100%;background:linear-gradient(90deg,var(--c3),var(--c1));transition:width .3s}
+.pbody{padding-block:20px 40px;display:flex;flex-direction:column;gap:16px}
+.qtag{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:6px;background:var(--bc,var(--accent));color:#fff}
+.chip.alt{background:var(--bcs,var(--flame-soft));color:var(--bc,var(--flame))}
+.stmt{border-left:4px solid var(--bc,var(--accent));padding-left:12px}
+.stmt{font-size:17px;max-width:65ch}
+.asks{margin:0;padding-left:22px;display:grid;gap:4px;max-width:65ch}
+.fields{display:grid;gap:10px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,170px) 52px;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.field label{font-size:15px;min-width:0}
+.field input{width:100%;font-family:var(--f-mono);font-size:17px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface-2);text-align:right}
+.field .unit{font-family:var(--f-mono);font-size:14px;color:var(--muted)}
+.field.ok{border-color:var(--good);background:var(--good-soft)}
+.field.no{border-color:var(--bad);background:var(--bad-soft)}
+.field .fb{grid-column:1/-1;font-size:14px}
+.field.choice{grid-template-columns:1fr}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1.5px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 14px;font-weight:700}
+.opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.hintbox{display:grid;gap:8px}
+.hint{background:var(--flame-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.hint b{color:var(--flame)}
+.feedback{border-radius:12px;padding:12px 14px;font-weight:700}
+.feedback.ok{background:var(--good-soft);color:var(--good)}
+.feedback.no{background:var(--bad-soft);color:var(--bad)}
+.solution{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.solution h3{font-size:18px}
+.sstep h4{margin:0 0 4px;font-size:15px;color:var(--accent);font-family:var(--f-body)}
+.eq{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:17px;padding:4px 0 4px 12px;overflow-x:auto;white-space:nowrap}
+.res{border:1.5px solid var(--ink);padding:1px 7px;border-radius:4px;font-style:normal;font-weight:700}
+.note{font-size:14px;color:var(--muted);margin-top:4px}
+.eq.ln{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:baseline;white-space:normal;overflow-wrap:anywhere;padding:3px 0}
+.eq.ln .tg{font-family:var(--f-mono);font-size:11px;font-style:normal;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.eq.fm{border-top:1px dashed var(--line);margin-top:6px;padding-top:9px}
+.eq.fm>span:last-child{color:var(--bc,var(--accent));font-weight:700}
+.eq.rs .tg{color:var(--good)}
+.sstep h4+.eq.fm{border-top:0;margin-top:0;padding-top:3px}
+.sstep+.sstep{border-top:1px solid var(--line);padding-top:12px}
+.datos{display:flex;flex-wrap:wrap;gap:6px}
+.datos span{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:16px;background:var(--glass2);border:1px solid var(--line);border-radius:6px;padding:3px 9px}
+@media (max-width:560px){.eq.ln{grid-template-columns:1fr;gap:0}.eq.ln .tg{font-size:10px}}
+.mcq{display:grid;gap:10px}
+.mcq button:not(:disabled):hover{border-color:var(--c2);background:var(--c2s)}
+.mcq button{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;font-size:16px;box-shadow:0 2px 0 var(--line)}
+.mcq button.ok{border-color:var(--good);background:var(--good-soft)}
+.mcq button.no{border-color:var(--bad);background:var(--bad-soft)}
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gopts button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:0}
+.gopts button.ok{border-color:var(--good);background:var(--good-soft)}
+.gopts button.no{border-color:var(--bad);background:var(--bad-soft)}
+.gopts canvas{width:100%;height:90px;display:block}
+.pfoot{display:flex;gap:10px;flex-wrap:wrap}
+.pfoot .btn{flex:1;min-width:140px}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+footer.credit{font-size:13px;color:var(--muted);text-align:center;padding-top:8px}
+footer.credit a{color:var(--accent)}
+
+.pbody{padding-bottom:110px}
+.fab{position:fixed;z-index:45;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#tools{position:fixed;z-index:50;left:0;right:0;bottom:0;height:min(64vh,560px);background:var(--surface);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+#tools .tin{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.thead{display:flex;align-items:center;gap:8px;padding-block:10px;border-bottom:1px solid var(--line)}
+.ttabs{display:flex;gap:4px;background:var(--surface-2);border-radius:10px;padding:3px;flex:1}
+.ttabs button{flex:1;border:0;background:none;border-radius:8px;padding:7px 8px;font-weight:700;font-size:14px;color:var(--muted)}
+.ttabs button[aria-selected=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tpane{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-block:12px}
+.tpane>*{flex-shrink:0}
+.hist{display:flex;flex-direction:column;gap:6px;min-height:60px}
+.hrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 10px;font-family:var(--f-mono);font-size:14px}
+.hrow .hx{color:var(--muted);overflow-wrap:anywhere;min-width:0}
+.hrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.cerr{color:var(--bad);font-size:14px}
+#cForm{display:flex;gap:8px}
+#cIn,#nTxt,.quad input{font-family:var(--f-mono);font-size:16px;border:1.5px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px;min-width:0}
+#cIn{flex:1}
+#cForm .btn{padding:10px 18px}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-family:var(--f-mono);font-size:14px;min-width:44px;box-shadow:0 2px 0 var(--line)}
+.keys button.k2{background:var(--accent-soft);color:var(--accent);border-color:transparent;box-shadow:none;font-family:var(--f-body);font-weight:700}
+.vars{display:flex;flex-wrap:wrap;gap:6px}
+.vars span{font-family:var(--f-mono);font-size:13px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:3px 8px}
+.quad{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.quad summary{font-weight:700;cursor:pointer}
+.quad .qg{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:8px;margin-top:8px;align-items:end}
+.quad label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);min-width:0}
+.quad input{width:100%;padding:8px}
+#qOut{font-family:var(--f-mono);font-size:14px;margin-top:8px}
+#nTxt{flex:1;min-height:160px;resize:none;line-height:1.6;width:100%}
+.ttoast{font-size:13px;color:var(--good);min-height:1em}
+body.tools-open #player{bottom:min(64vh,560px)}
+body.tools-open .pbody{padding-bottom:40px}
+@media (min-width:1100px){
+  #tools{left:auto;top:0;height:auto;width:390px;border-radius:0;border-top:0;border-left:1px solid var(--line);box-shadow:none;padding-top:env(safe-area-inset-top,0px)}
+  body.tools-open #player{right:390px;bottom:0}
+  body.tools-open .pbody{padding-bottom:110px}
+}
+@media (max-width:560px){
+  .formulas{grid-template-columns:1fr}
+  .sliders{grid-template-columns:1fr}
+  .readouts{grid-template-columns:repeat(2,1fr)}
+  .minis{grid-template-columns:repeat(2,1fr)}
+  .blocks{grid-template-columns:1fr}
+  .field{grid-template-columns:minmax(0,1fr) 120px 44px}
+  .brand{font-size:16px}
+  .top .wrap{gap:6px}
+  .pill{padding:4px 8px}
+}
+/* ===== color y vida ===== */
+.card{background:var(--bcs,var(--surface));border-color:color-mix(in srgb,var(--bc,var(--line)) 32%,transparent);transition:transform .2s ease,box-shadow .2s ease}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 28px -14px color-mix(in srgb,var(--bc,#334) 70%,transparent)}
+.card[class*=" b"],.lesson,.blockcard,.model,.pbody{--surface-2:var(--glass)}
+.lesson:nth-of-type(5n+1){--bc:var(--c1);--bcs:var(--c1s)}.lesson:nth-of-type(5n+2){--bc:var(--c2);--bcs:var(--c2s)}.lesson:nth-of-type(5n+3){--bc:var(--c3);--bcs:var(--c3s)}.lesson:nth-of-type(5n+4){--bc:var(--c4);--bcs:var(--c4s)}.lesson:nth-of-type(5n){--bc:var(--c5);--bcs:var(--c5s)}
+.lesson{border-top:5px solid var(--bc)}.lesson h2 .num{background:var(--bc)}
+.lesson .formulas>div:first-child,.lesson .formulas>div:last-child{background:var(--glass)}
+.callout{background:var(--glass2)}
+.blockcard{background:var(--bcs,var(--surface));border-color:color-mix(in srgb,var(--bc,var(--line)) 35%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--bc,var(--line)) 40%,transparent);transition:transform .15s ease,box-shadow .15s ease}
+.blockcard:hover{transform:translateY(-3px) rotate(-.4deg);background:var(--bcs,var(--surface));box-shadow:0 8px 0 color-mix(in srgb,var(--bc,var(--line)) 45%,transparent)}
+.blockcard:active{transform:translateY(2px);box-shadow:0 1px 0 var(--bc)}
+.plist button{background:var(--glass2);transition:transform .15s}
+.plist button:hover{transform:translateY(-2px)}
+.mform{background:var(--glass)}
+.pbody .field{background:var(--bcs,var(--surface));border-color:color-mix(in srgb,var(--bc,var(--line)) 35%,transparent)}
+.pbody .field input{background:var(--glass2);border-color:color-mix(in srgb,var(--bc,var(--line)) 30%,transparent)}
+.pbody .field input:focus{border-color:var(--bc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--bc) 25%,transparent)}
+.pbody .field.ok{background:var(--good-soft);border-color:var(--good)}
+.pbody .field.no{background:var(--bad-soft);border-color:var(--bad)}
+.pbody .solution{background:var(--bcs,var(--surface));border-color:transparent}
+.pbody .mcq button,.pbody .gopts button{background:var(--bcs,var(--surface));border-color:color-mix(in srgb,var(--bc,var(--line)) 35%,transparent);transition:transform .12s}
+.pbody .mcq button:not(:disabled):hover,.pbody .gopts button:not(:disabled):hover{transform:translateX(4px);border-color:var(--bc)}
+.pbody .mcq button.ok,.pbody .gopts button.ok{background:var(--good-soft);border-color:var(--good)}
+.pbody .mcq button.no,.pbody .gopts button.no{background:var(--bad-soft);border-color:var(--bad)}
+.pbody canvas.scene{background:var(--bcs,var(--surface-2))}
+.opt{transition:transform .12s}.opt:active{transform:scale(.95)}
+.btn{transition:transform .08s,filter .15s}.btn:hover{filter:brightness(1.08)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.shake{animation:shake .42s ease}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(0)}25%{transform:scale(1.06,.96) rotate(-3deg)}50%{transform:scale(.97,1.05) rotate(2deg)}75%{transform:scale(1.04,.98) rotate(-1deg)}}
+/* tarjetas de repaso */
+.deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:thin}
+.flip{flex:none;width:170px;height:128px;perspective:900px;border:0;background:none;padding:0;scroll-snap-align:start;cursor:pointer}
+.flip .in{position:relative;display:block;width:100%;height:100%;transition:transform .55s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip[aria-pressed=true] .in{transform:rotateY(180deg)}
+.flip .ff,.flip .fk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:grid;place-items:center;padding:12px;text-align:center;line-height:1.3}
+.flip .ff{background:var(--bc);color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 0 color-mix(in srgb,var(--bc) 55%,#000)}
+.flip .ff small{position:absolute;bottom:8px;left:0;right:0;font-weight:400;font-size:11px;opacity:.85}
+.flip .fk{background:var(--bcs);color:var(--ink);transform:rotateY(180deg);font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:italic;font-size:18px;border:2px solid var(--bc)}
+.deckbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* teoría interactiva */
+.mtoggle{align-self:flex-start;border:0;border-radius:999px;padding:8px 16px;font-weight:700;background:var(--glass2);color:var(--bc);display:flex;gap:6px;align-items:center}
+.mtoggle svg{transition:transform .25s}
+.mtoggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.mmore{display:flex;flex-direction:column;gap:14px;animation:open .3s ease}
+@keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.qcheck{background:var(--glass2);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.qcheck .qq{font-weight:700}
+.qcheck .qo{display:flex;flex-wrap:wrap;gap:8px}
+.qcheck .qo button{border:1.5px solid color-mix(in srgb,var(--bc) 40%,transparent);background:var(--bcs);border-radius:10px;padding:6px 12px;font-family:var(--f-mono);font-size:14px;transition:transform .12s}
+.qcheck .qo button:hover:not(:disabled){transform:translateY(-2px)}
+.qcheck .qo button.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.qcheck .qo button.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.qcheck .qr{font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="deco" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice">
+  <g fill="none" stroke-linecap="round" stroke-width="3">
+    <path d="M60 840 Q330 110 600 840" stroke="var(--c1)" stroke-dasharray="1 14"/>
+    <path d="M60 840 Q250 380 430 640" stroke="var(--c4)" stroke-dasharray="12 12"/>
+    <path d="M640 880 Q920 240 1230 700" stroke="var(--c2)" stroke-dasharray="1 14"/>
+    <path d="M-30 330 Q190 -80 430 260" stroke="var(--c5)" stroke-dasharray="12 12"/>
+    <path d="M760 300 Q960 -40 1180 230" stroke="var(--c3)" stroke-dasharray="1 14"/>
+    <path d="M60 840 L140 700" stroke="var(--flame)" stroke-width="4"/>
+    <path d="M128 704 L140 700 L141 713" stroke="var(--flame)" stroke-width="4"/>
+    <path d="M118 840 A58 58 0 0 0 89 790" stroke="var(--muted)" stroke-width="2"/>
+    <path d="M0 872 H1200" stroke="var(--muted)" stroke-width="2" opacity=".6"/>
+    <path d="M330 475 h70 M392 469 l8 6 -8 6" stroke="var(--c1)" stroke-width="3"/>
+    <path d="M330 475 v-1" stroke="var(--c1)"/>
+    <path d="M940 560 h55 M987 554 l8 6 -8 6 M940 560 v48 M934 600 l6 8 6-8" stroke="var(--c2)" stroke-width="3"/>
+    <path d="M1040 270 v52 M1034 314 l6 8 6-8" stroke="var(--muted)" stroke-width="2"/>
+  </g>
+  <g>
+    <circle class="ball" cx="330" cy="475" r="11" fill="var(--c1)"/>
+    <circle class="ball" cx="940" cy="560" r="10" fill="var(--c2)"/>
+    <circle class="ball" cx="430" cy="640" r="9" fill="var(--c4)"/>
+    <circle class="ball" cx="190" cy="120" r="8" fill="var(--c5)"/>
+    <circle class="ball" cx="1040" cy="270" r="9" fill="var(--c3)"/>
+    <circle cx="60" cy="840" r="7" fill="var(--flame)"/>
+  </g>
+  <g transform="translate(36 850)"><rect x="-6" y="-22" width="58" height="20" rx="8" fill="var(--muted)" transform="rotate(-60 0 -12)"/><circle cx="4" cy="4" r="16" fill="none" stroke="var(--muted)" stroke-width="4"/></g>
+  <text class="fx" x="140" y="812" font-size="26">θ</text>
+  <text class="fx" x="700" y="120" font-size="30">y = y₀ + v₀ᵧt − ½gt²</text>
+  <text class="fx" x="40" y="520" font-size="26">x = v₀ₓ t</text>
+  <text class="fx" x="820" y="830" font-size="26">vᵧ = v₀ᵧ − gt</text>
+  <text class="fx" x="470" y="80" font-size="24">v₀ₓ = v₀ cos θ</text>
+  <text class="fx" x="1000" y="470" font-size="24">g = 9.81 m/s²</text>
+  <text class="fx" x="520" y="560" font-size="24">|v| = √(vₓ² + vᵧ²)</text>
+  <text class="fx" x="1052" y="330" font-size="20">g</text>
+</svg></div>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 22 Q13 -6 23 22" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="8" r="3" fill="var(--flame)"/></svg>
+      Movimiento Parabólico
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view" id="v-aprender"></section>
+  <section class="view" id="v-teoria" hidden></section>
+  <section class="view" id="v-practicar" hidden></section>
+</main>
+
+<nav class="tabs" aria-label="Secciones">
+  <div class="wrap">
+    <a href="#aprender" data-tab="aprender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M4 21V5M9 8h6M9 12h5"/></svg>Resumen</a>
+    <a href="#teoria" data-tab="teoria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4H6l6 8-6 8h12"/></svg>Teoría</a>
+    <a href="#practicar" data-tab="practicar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 20Q12 -4 21 20"/><circle cx="17" cy="11" r="2" fill="currentColor"/><path d="M2 20h20"/></svg>Practicar</a>
+  </div>
+</nav>
+
+<div id="player" hidden></div>
+<button class="fab" id="toolFab" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>Calculadora y notas</button>
+<aside id="tools" hidden aria-label="Calculadora y planteamiento">
+  <div class="thead tin"><div class="ttabs" role="tablist"><button role="tab" aria-selected="true" data-tt="calc">Calculadora</button><button role="tab" aria-selected="false" data-tt="notas">Planteamiento</button></div>
+    <button class="xbtn" id="toolClose" aria-label="Cerrar herramientas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <div class="tpane tin" id="tt-calc">
+    <div class="hist" id="cHist"><p class="small muted">Escribe una operación, por ejemplo <code>18*sin(35)</code>. Los ángulos van en grados. Puedes guardar valores: <code>vy = 20sin(40)</code> y luego usar <code>vy</code>. Toca un resultado para pasarlo a la respuesta que estés llenando.</p></div>
+    <div class="vars" id="cVars"></div>
+    <div class="ttoast" id="cToast" aria-live="polite"></div>
+    <form id="cForm"><input id="cIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ej. 0.5*9.81*1.2^2" aria-label="Operación"><button class="btn" type="submit">=</button></form>
+    <div class="keys" id="cKeys"><button type="button" data-ins="sin(">sin</button><button type="button" data-ins="cos(">cos</button><button type="button" data-ins="tan(">tan</button><button type="button" data-ins="atan(">tan⁻¹</button><button type="button" data-ins="sqrt(">√</button><button type="button" data-ins="^2">x²</button><button type="button" data-ins="^">^</button><button type="button" data-ins="(">(</button><button type="button" data-ins=")">)</button><button type="button" data-ins="pi">π</button><button type="button" data-ins="g">g</button><button type="button" data-ins="ans">ans</button><button type="button" data-ins="DEL" aria-label="Borrar">⌫</button><button type="button" data-ins="CLR">C</button></div>
+    <details class="quad"><summary>Resolver At² + Bt + C = 0</summary>
+      <div class="qg"><label for="qA">A<input id="qA" inputmode="decimal" placeholder="4.905"></label><label for="qB">B<input id="qB" inputmode="decimal"></label><label for="qC">C<input id="qC" inputmode="decimal"></label><button class="btn" type="button" id="qGo">Resolver</button></div>
+      <div id="qOut" aria-live="polite"></div></details>
+  </div>
+  <div class="tpane tin" id="tt-notas" hidden>
+    <div class="keys" id="nKeys"><button type="button" class="k2" id="nTpl">Plantilla del método</button><button type="button" data-ins="θ">θ</button><button type="button" data-ins="²">²</button><button type="button" data-ins="√">√</button><button type="button" data-ins="≈">≈</button><button type="button" data-ins="·">·</button><button type="button" data-ins="−">−</button><button type="button" data-ins="½">½</button><button type="button" data-ins="Δ">Δ</button><button type="button" data-ins="⟹">⟹</button><button type="button" data-ins="v₀">v₀</button><button type="button" data-ins="v₀ₓ">v₀ₓ</button><button type="button" data-ins="v₀ᵧ">v₀ᵧ</button><button type="button" data-ins="t">t</button></div>
+    <textarea id="nTxt" spellcheck="false" aria-label="Planteamiento y cálculos" placeholder="Anota datos, dibuja con palabras, escribe x(t) e y(t), la condición del evento y tus cálculos…"></textarea>
+    <p class="small muted">Tus notas se guardan en este navegador, una por problema.</p>
+  </div>
+</aside>
+
+<script id="core">
+/* ================= Núcleo: física, aleatoriedad y generadores ================= */
+const g=9.81, hg=4.905;
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rnd=Math.random;
+const rr=(a,b,s)=>{const k=Math.round((b-a)/s);return +(a+s*Math.floor(rnd()*(k+1))).toFixed(4)};
+const ri=k=>Math.floor(rnd()*k);
+const pick=a=>a[ri(a.length)];
+const roundTo=(x,s)=>+(Math.round(x/s)*s).toFixed(4);
+
+function comps(v,th){return [v*Math.cos(rad(th)),v*Math.sin(rad(th))]}
+function quad(a,b,c){const D=b*b-4*a*c;if(D<0)return[];const s=Math.sqrt(D);return[(-b-s)/(2*a),(-b+s)/(2*a)].sort((x,y)=>x-y)}
+const yAt=(h0,vy,t)=>h0+vy*t-hg*t*t;
+const tGround=(h0,vy)=>quad(hg,-vy,-h0)[1];
+const tAtY=(h0,vy,Y)=>quad(hg,-vy,Y-h0);
+
+/* texto */
+const n=x=>String(+(+x).toFixed(3));
+const f=(x,d=2)=>{let s=(+x).toFixed(d);if(/^-0\.?0*$/.test(s))s=s.slice(1);return s.replace('-','−')};
+const P=(x,d=2)=>x<0?'('+f(x,d)+')':f(x,d);
+const eq=s=>`<div class="eq">${s}</div>`;
+const B=s=>`<span class="res">${s}</span>`;
+const S=(t,b)=>({t,b});
+const F=(k,label,unit,ans,dec,o={})=>Object.assign({k,label,unit,ans,dec,type:'num'},o);
+const C=(k,label,options,ans)=>({k,label,options,ans,type:'choice'});
+const VX='v<sub>0x</sub>',VY='v<sub>0y</sub>';
+const h0t=h=>h?`${n(h)} + `:'';
+/* solución paso a paso: fórmula → despeje → reemplazo → resultado */
+const nf=x=>String(+(+x).toFixed(4)).replace('-','−');
+const Pn=x=>x<0?'('+nf(x)+')':nf(x);
+const LN=(cls,tag,x)=>`<div class="eq ln ${cls}"><span class="tg">${tag}</span><span>${x}</span></div>`;
+const FM=x=>LN('fm','Fórmula',x),DS=x=>LN('ds','Despeje',x),RE=x=>LN('re','Reemplazo',x),RS=x=>LN('rs','Resultado',x);
+const fr=(fm,re,rs,ds)=>FM(fm)+(ds?DS(ds):'')+RE(re)+RS(rs);
+const DT=(...xs)=>S('Datos',`<div class="datos">${xs.map(x=>`<span>${x}</span>`).join('')}</div>`);
+const XF=`x = x<sub>0</sub> + v<sub>0x</sub>t`,YF=`y = y<sub>0</sub> + v<sub>0y</sub>t − ½gt²`,VYF=`v<sub>y</sub> = v<sub>0y</sub> − gt`,VF=`|v| = √(v<sub>x</sub>² + v<sub>y</sub>²)`,AF=`α = tan⁻¹(|v<sub>y</sub>| / v<sub>x</sub>)`;
+const half=t=>`½(9.81)(${nf(t)})²`;
+function quadSteps(A,Bq,Cq,v='t'){const D=Bq*Bq-4*A*Cq,r=quad(A,Bq,Cq);
+  return FM(`${v} = [−B ± √(B² − 4AC)] / (2A)`)+RE(`A = ${nf(A)} ,  B = ${nf(Bq)} ,  C = ${nf(Cq)}`)+RE(`B² − 4AC = ${Pn(Bq)}² − 4(${nf(A)})(${nf(Cq)}) ≈ ${nf(D)}`)+RE(`${v} = [${nf(-Bq)} ± √${nf(D)}] / ${nf(2*A)}`)+RS(`${v}₁ ≈ ${f(r[0],3)} s  ,  ${v}₂ ≈ ${f(r[1],3)} s`)}
+const compStep=(v0,th,vx,vy)=>S('Descomponer la velocidad inicial',fr(`${VX} = v<sub>0</sub> cos θ`,`${VX} = ${n(v0)} · cos ${n(th)}°`,`${VX} ≈ ${nf(vx)} m/s`)+fr(`${VY} = v<sub>0</sub> sin θ`,`${VY} = ${n(v0)} · sin ${n(th)}°`,`${VY} ≈ ${nf(vy)} m/s`));
+/* escenario del dibujo: desde dónde se lanza, qué vuela y cómo es el suelo */
+const deco=(lanz,bola,suelo,x)=>Object.assign({lanz,bola,suelo},x);
+const angBelow=(vx,vy)=>deg(Math.atan2(Math.abs(vy),vx));
+
+const BLOCKS={1:'Componentes y movimiento completo',2:'Lanzamientos desde distintas alturas',3:'Alturas, obstáculos y datos desconocidos',4:'Retos'};
+const GENS=[];const gen=o=>GENS.push(o);
+const GEN=id=>GENS.find(x=>x.id===id);
+
+/* ---------- Bloque I ---------- */
+gen({id:'comp',block:1,name:'Componentes de la velocidad',make(p){
+  p=Object.assign({v0:rr(8,30,0.5),th:rr(15,75,1),ctx:ri(4)},p);
+  const [vx,vy]=comps(p.v0,p.th);
+  const ctx=[`Una futbolista patea un balón desde el césped con rapidez de ${n(p.v0)} m/s y un ángulo de ${n(p.th)}° sobre la horizontal.`,
+    `Un saltamontes salta con rapidez de ${n(p.v0/4)} m/s formando ${n(p.th)}° con el suelo.`,
+    `El chorro de una manguera sale a ${n(p.v0)} m/s inclinado ${n(p.th)}° sobre la horizontal.`,
+    `Una jugadora de voleibol saca la pelota a ${n(p.v0)} m/s con un ángulo de ${n(p.th)}° sobre la horizontal.`][p.ctx];
+  if(p.ctx===1){p.v0=p.v0/4}
+  const [ax,ay]=comps(p.v0,p.th);
+  return {text:ctx,ask:['Calcula las componentes horizontal y vertical de la velocidad inicial.','¿Cuánto vale la componente horizontal de la velocidad justo a la mitad del vuelo?'],
+    fields:[F('vx',VX,'m/s',ax,2),F('vy',VY,'m/s',ay,2),F('vm','v<sub>x</sub> a mitad del vuelo','m/s',ax,2)],
+    hints:['Dibuja el vector velocidad: el ángulo se mide desde la horizontal. La componente "pegada" al ángulo usa coseno; la opuesta usa seno.',`${VX} = v<sub>0</sub>·cos θ y ${VY} = v<sub>0</sub>·sin θ (calculadora en grados). En el eje x no hay aceleración: ¿cambia v<sub>x</sub> durante el vuelo?`],
+    steps:[DT(`v<sub>0</sub> = ${n(p.v0)} m/s`,`θ = ${n(p.th)}°`),compStep(p.v0,p.th,ax,ay),
+      S('Eje horizontal: MRU',`En x no hay aceleración (a<sub>x</sub> = 0), así que v<sub>x</sub> no cambia en todo el vuelo.`+fr(`v<sub>x</sub> = ${VX}`,`v<sub>x</sub> = ${nf(ax)} m/s`,`v<sub>x</sub> a mitad del vuelo ≈ ${B(f(ax)+' m/s')}`)+`<p class="note">Redondeando: ${VX} ≈ ${B(f(ax)+' m/s')}, ${VY} ≈ ${B(f(ay)+' m/s')}.</p>`)],
+    scene:Object.assign({paths:[{h0:0,vx:ax,vy:ay}]},[deco('persona','balon','cesped'),deco(null,'saltamontes','cesped'),deco('persona','agua','cesped'),deco('persona','pelota','arena')][p.ctx])};
+}});
+
+gen({id:'cima',block:1,name:'Cima del lanzamiento',make(p){
+  p=Object.assign({v0:rr(10,28,0.5),th:rr(20,70,1),h0:0,ctx:ri(4)},p);
+  const [vx,vy]=comps(p.v0,p.th);const tc=vy/g,H=yAt(p.h0,vy,tc);
+  const ctx=[`Desde una cancha horizontal se lanza una pelota con rapidez inicial de ${n(p.v0)} m/s y ángulo de ${n(p.th)}°. La pelota parte del nivel del suelo.`,
+    `Un golfista golpea la bola desde el suelo: sale a ${n(p.v0)} m/s con un ángulo de ${n(p.th)}°.`,
+    `Un cohete de agua de la feria de ciencias sale del suelo a ${n(p.v0)} m/s, inclinado ${n(p.th)}° sobre la horizontal (supón que el motor ya se apagó).`,
+    `Un delfín salta desde la superficie del agua (y = 0) a ${n(p.v0)} m/s formando ${n(p.th)}° con la horizontal.`][p.ctx];
+  return {text:ctx,ask:['¿En qué instante alcanza la altura máxima?','¿Cuál es esa altura máxima?','¿Qué rapidez tiene en el punto más alto?'],
+    fields:[F('tc','t<sub>cima</sub>','s',tc,3),F('H','H<sub>máx</sub>','m',H,2),F('vc','Rapidez en la cima','m/s',vx,2)],
+    hints:['Traduce la pregunta a una condición: en el punto más alto la componente vertical de la velocidad es cero (v<sub>y</sub> = 0).',`Componentes: ${VX} ≈ ${f(vx)} m/s, ${VY} ≈ ${f(vy)} m/s. Resuelve 0 = ${f(vy)} − 9.81t y sustituye ese t en y(t). En la cima, ¿qué componente de la velocidad sigue igual?`],
+    steps:[DT(`v<sub>0</sub> = ${n(p.v0)} m/s`,`θ = ${n(p.th)}°`,`y<sub>0</sub> = ${n(p.h0)} m`,`g = 9.81 m/s²`),compStep(p.v0,p.th,vx,vy),
+      S('Instante de la cima','Condición: en el punto más alto v<sub>y</sub> = 0.'+fr(`${VYF}  con v<sub>y</sub> = 0`,`t = ${nf(vy)} / 9.81`,`t<sub>cima</sub> ≈ ${B(f(tc,3)+' s')}`,`0 = v<sub>0y</sub> − gt  ⟹  t = v<sub>0y</sub> / g`)),
+      S('Altura en ese mismo instante',fr(YF,`y = ${n(p.h0)} + ${nf(vy)}(${nf(tc)}) − ${half(tc)}`,`H<sub>máx</sub> ≈ ${B(f(H)+' m')}`)),
+      S('Rapidez en la cima',`En la cima v<sub>y</sub> = 0 y v<sub>x</sub> sigue valiendo ${VX}.`+fr(VF,`|v| = √(${nf(vx)}² + 0²)`,`|v| ≈ ${B(f(vx)+' m/s')}`)+`<p class="note">El proyectil no se detiene en la cima: solo se anula la componente vertical. La aceleración sigue siendo 9.81 m/s² hacia abajo.</p>`)],
+    scene:Object.assign({paths:[{h0:p.h0,vx,vy}],marks:[{t:tc,label:'cima'}]},[deco('persona','pelota','cesped'),deco('persona','golf','cesped'),deco('cohetera','cohete','cesped'),deco(null,'delfin','agua')][p.ctx])};
+}});
+
+gen({id:'vuelo',block:1,name:'Vuelo completo suelo a suelo',make(p){
+  p=Object.assign({v0:rr(10,28,0.5),th:rr(20,70,1),ctx:ri(3)},p);
+  const [vx,vy]=comps(p.v0,p.th);const tv=vy/hg,R=vx*tv;
+  const ctx=[`Un proyectil se lanza desde el suelo con rapidez inicial de ${n(p.v0)} m/s y ángulo de ${n(p.th)}°. Aterriza sobre el mismo terreno horizontal.`,
+    `En un partido de rugby, un pateador lanza el balón desde el suelo a ${n(p.v0)} m/s y ${n(p.th)}°. El balón cae de nuevo al césped.`,
+    `Una rana salta desde una hoja de nenúfar a ${n(p.v0/3)} m/s con un ángulo de ${n(p.th)}° y cae en otra hoja a la misma altura.`][p.ctx];
+  let v0=p.v0;if(p.ctx===2)v0=p.v0/3;
+  const [ax,ay]=comps(v0,p.th);const T=ay/hg,RR=ax*T;
+  return {text:ctx,ask:['Determina el tiempo total de vuelo.','Calcula el alcance horizontal.','¿Cuál es la componente vertical de la velocidad justo antes de aterrizar? (con signo)'],
+    fields:[F('tv','t<sub>vuelo</sub>','s',T,3),F('R','Alcance R','m',RR,2),F('vy','v<sub>y</sub> al aterrizar','m/s',-ay,2,{signed:true})],
+    hints:['Aterrizar significa volver a y = 0. Plantea y(t) = 0 y factoriza: una raíz es t = 0 (el lanzamiento).',`0 = ${f(ay)}t − 4.905t² = t(${f(ay)} − 4.905t). El alcance usa ese mismo t en x = ${VX}·t. Para v<sub>y</sub>: v<sub>y</sub> = ${VY} − 9.81t (¡cuidado con el signo!).`],
+    steps:[DT(`v<sub>0</sub> = ${n(v0)} m/s`,`θ = ${n(p.th)}°`,`y<sub>0</sub> = 0`,`llega a y = 0`),compStep(v0,p.th,ax,ay),
+      S('Tiempo de vuelo (y = 0)',FM(`${YF}  con y<sub>0</sub> = 0 e y = 0`)+RE(`0 = ${nf(ay)}t − ½(9.81)t²`)+DS(`0 = t(${nf(ay)} − 4.905t)  ⟹  t = 0  o  t = ${nf(ay)} / 4.905`)+`<p class="note">La raíz t = 0 es el lanzamiento; la otra es el aterrizaje.</p>`+RS(`t<sub>vuelo</sub> ≈ ${B(f(T,3)+' s')}`)),
+      S('Alcance (MRU)',fr(`R = v<sub>0x</sub> · t<sub>vuelo</sub>`,`R = ${nf(ax)} · ${nf(T)}`,`R ≈ ${B(f(RR)+' m')}`)),
+      S('Velocidad vertical al aterrizar',fr(VYF,`v<sub>y</sub> = ${nf(ay)} − 9.81(${nf(T)})`,`v<sub>y</sub> ≈ ${B(f(-ay)+' m/s')}`)+`<p class="note">Sale y llega a la misma altura: v<sub>y</sub> final tiene el mismo tamaño que la inicial pero signo negativo (desciende).</p>`)],
+    scene:Object.assign({paths:[{h0:0,vx:ax,vy:ay}],marks:[{t:T,label:'aterriza'}]},[deco('canon','bala','cesped'),deco('persona','rugby','cesped'),deco('nenufar','rana','agua')][p.ctx])};
+}});
+
+gen({id:'instante',block:1,name:'Posición y velocidad en un instante',make(p){
+  p=Object.assign({h0:rr(0,3,0.5),v0:rr(12,26,1),th:rr(25,65,1)},p);
+  const [vx,vy]=comps(p.v0,p.th);const tv=tGround(p.h0,vy);
+  if(p.t==null)p.t=Math.max(0.2,roundTo((0.25+0.6*rnd())*tv,0.05));
+  const t=p.t,x=vx*t,y=yAt(p.h0,vy,t),vyt=vy-g*t,sp=Math.hypot(vx,vyt),ang=angBelow(vx,vyt);
+  return {text:`Una pelota se lanza desde una altura de ${n(p.h0)} m con rapidez inicial de ${n(p.v0)} m/s y ángulo de ${n(p.th)}°.`,
+    ask:[`Calcula las coordenadas (x, y) de la pelota a los ${n(t)} s del lanzamiento.`,'Determina la componente vertical de su velocidad en ese instante y si asciende o desciende.','Calcula su rapidez y el ángulo de la velocidad respecto de la horizontal.'],
+    fields:[F('x','x','m',x,2),F('y','y','m',y,2),F('vy','v<sub>y</sub>','m/s',vyt,2,{signed:true}),C('dir','¿Asciende o desciende?',['Asciende','Desciende'],vyt>0?0:1),F('v','Rapidez |v|','m/s',sp,2),F('a','Ángulo con la horizontal','°',ang,2)],
+    hints:[`Los dos ejes comparten el mismo reloj: sustituye t = ${n(t)} s en x(t) y en y(t). Si v<sub>y</sub> sale negativa, el proyectil ya va bajando.`,`x = ${f(vx)}·t ; y = ${h0t(p.h0)}${f(vy)}t − 4.905t² ; v<sub>y</sub> = ${f(vy)} − 9.81t. Rapidez = √(v<sub>x</sub>² + v<sub>y</sub>²) y ángulo = tan⁻¹(|v<sub>y</sub>|/v<sub>x</sub>).`],
+    steps:[DT(`y<sub>0</sub> = ${n(p.h0)} m`,`v<sub>0</sub> = ${n(p.v0)} m/s`,`θ = ${n(p.th)}°`,`t = ${n(t)} s`),compStep(p.v0,p.th,vx,vy),
+      S('Posición horizontal',fr(XF,`x = 0 + ${nf(vx)}(${n(t)})`,`x ≈ ${B(f(x)+' m')}`)),
+      S('Posición vertical (con el mismo t)',fr(YF,`y = ${n(p.h0)} + ${nf(vy)}(${n(t)}) − ${half(t)}`,`y ≈ ${B(f(y)+' m')}`)),
+      S('Velocidad vertical',fr(VYF,`v<sub>y</sub> = ${nf(vy)} − 9.81(${n(t)})`,`v<sub>y</sub> ≈ ${B(f(vyt)+' m/s')}`)+`<p>${vyt>0?'Es positiva: la pelota todavía <b>asciende</b>.':'Es negativa: la pelota ya <b>desciende</b>.'} (La cima ocurre en t ≈ ${f(vy/g,3)} s.)</p>`),
+      S('Rapidez',`v<sub>x</sub> no cambia: v<sub>x</sub> = ${nf(vx)} m/s.`+fr(VF,`|v| = √(${nf(vx)}² + ${Pn(vyt)}²)`,`|v| ≈ ${B(f(sp)+' m/s')}`)),
+      S('Dirección',fr(AF,`α = tan⁻¹(${nf(Math.abs(vyt))} / ${nf(vx)})`,`α ≈ ${B(f(ang)+'°')} ${vyt>0?'por encima':'por debajo'} de la horizontal`))],
+    scene:Object.assign({paths:[{h0:p.h0,vx,vy}],marks:[{t,label:'t = '+n(t)+' s'}]},deco('persona','pelota','cesped'))};
+}});
+
+gen({id:'caida',block:1,name:'Caída libre vs. lanzamiento horizontal',make(p){
+  p=Object.assign({h:rr(1.5,20,0.5),v:rr(2,15,0.5)},p);
+  const t=Math.sqrt(p.h/hg),x=p.v*t;
+  return {text:`Desde la azotea de una casa de ${n(p.h)} m, Ana <b>deja caer</b> una pelota A y, en el mismo instante, Luis <b>lanza horizontalmente</b> una pelota B a ${n(p.v)} m/s.`,
+    ask:['¿Cuánto tarda cada pelota en llegar al suelo?','¿Cuál llega primero?','¿A qué distancia horizontal de la casa cae B?'],
+    fields:[F('ta','t<sub>A</sub>','s',t,3),F('tb','t<sub>B</sub>','s',t,3),C('first','¿Cuál llega primero?',['A','B','Llegan al mismo tiempo'],2),F('x','x<sub>B</sub>','m',x,2)],
+    hints:['Separa los movimientos: el eje vertical de A y de B es idéntico (salen con v<sub>0y</sub> = 0 desde la misma altura).',`0 = ${n(p.h)} − 4.905t² ⟹ t = √(${n(p.h)}/4.905). La velocidad horizontal no cambia el tiempo de caída; solo cambia dónde cae.`],
+    steps:[DT(`y<sub>0</sub> = ${n(p.h)} m`,`A: v<sub>0x</sub> = 0, v<sub>0y</sub> = 0`,`B: v<sub>0x</sub> = ${n(p.v)} m/s, v<sub>0y</sub> = 0`),
+      S('Eje vertical (igual para A y B)',FM(`${YF}  con v<sub>0y</sub> = 0 e y = 0`)+DS(`0 = y<sub>0</sub> − ½gt²  ⟹  t = √(2y<sub>0</sub> / g)`)+RE(`t = √(2 · ${n(p.h)} / 9.81)`)+RS(`t<sub>A</sub> = t<sub>B</sub> ≈ ${B(f(t,3)+' s')}`)+`<p>Ambas tienen v<sub>0y</sub> = 0 y la misma altura, así que <b>llegan al mismo tiempo</b>.</p>`),
+      S('Eje horizontal de B (MRU)',fr(XF,`x = 0 + ${n(p.v)}(${nf(t)})`,`x<sub>B</sub> ≈ ${B(f(x)+' m')}`)+`<p class="note">Error común: "la rapidez horizontal decide cuánto tarda en caer". Es falso en el modelo ideal.</p>`)],
+    scene:Object.assign({paths:[{h0:p.h,vx:0,vy:0,label:'A'},{h0:p.h,vx:p.v,vy:0,label:'B'}]},deco('edificio','pelota','calle'))};
+}});
+
+/* ---------- Bloque II ---------- */
+gen({id:'horizontal',block:2,name:'Lanzamiento horizontal',make(p){
+  const C0=[{h:[0.75,1.5,0.05],v:[1,4,0.1]},{h:[20,60,1],v:[4,15,0.5]},{h:[10,40,1],v:[3,9,0.5]},{h:[1.5,3,0.1],v:[1.5,4,0.1]}];
+  const c=p&&p.ctx!=null?p.ctx:ri(4);const cc=C0[c];
+  p=Object.assign({ctx:c,h:rr(...cc.h),v:rr(...cc.v)},p);
+  const t=Math.sqrt(p.h/hg),R=p.v*t,vy=-g*t,sp=Math.hypot(p.v,vy),a=angBelow(p.v,vy);
+  const ctx=[`Una canica sale horizontalmente del borde de una mesa de ${n(p.h)} m de altura con rapidez de ${n(p.v)} m/s. El piso es horizontal.`,
+    `Un dron de rescate vuela horizontalmente a ${n(p.h)} m del suelo con rapidez de ${n(p.v)} m/s y suelta un botiquín.`,
+    `Un clavadista corre y se lanza horizontalmente desde un acantilado de ${n(p.h)} m sobre el mar, con rapidez de ${n(p.v)} m/s.`,
+    `Un gato salta horizontalmente desde un muro de ${n(p.h)} m con rapidez de ${n(p.v)} m/s.`][p.ctx];
+  return {text:ctx,ask:['Calcula el tiempo que tarda en llegar abajo.','Determina la distancia horizontal recorrida.','Calcula la rapidez y el ángulo de impacto respecto de la horizontal.'],
+    fields:[F('t','t','s',t,3),F('R','Distancia horizontal','m',R,2),F('v','Rapidez de impacto','m/s',sp,2),F('a','Ángulo bajo la horizontal','°',a,2)],
+    hints:['Sale horizontalmente: v<sub>0y</sub> = 0 y v<sub>0x</sub> = rapidez de salida. El tiempo de caída depende solo de la altura.',`0 = ${n(p.h)} − 4.905t² ⟹ t = √(${n(p.h)}/4.905). Después: R = ${n(p.v)}·t ; v<sub>y</sub> = −9.81t ; |v| = √(v<sub>x</sub>² + v<sub>y</sub>²) ; ángulo = tan⁻¹(|v<sub>y</sub>|/v<sub>x</sub>).`],
+    steps:[DT(`y<sub>0</sub> = ${n(p.h)} m`,`${VX} = ${n(p.v)} m/s`,`${VY} = 0 (sale horizontal)`),
+      S('Tiempo de caída (y = 0)',FM(`${YF}  con v<sub>0y</sub> = 0 e y = 0`)+DS(`0 = y<sub>0</sub> − ½gt²  ⟹  t = √(2y<sub>0</sub> / g)`)+RE(`t = √(2 · ${n(p.h)} / 9.81)`)+RS(`t ≈ ${B(f(t,3)+' s')}`)+`<p class="note">La raíz negativa no describe el movimiento después de la salida.</p>`),
+      S('Distancia horizontal (MRU)',fr(XF,`x = 0 + ${n(p.v)}(${nf(t)})`,`x ≈ ${B(f(R)+' m')}`)),
+      S('Velocidad vertical al llegar',fr(VYF,`v<sub>y</sub> = 0 − 9.81(${nf(t)})`,`v<sub>y</sub> ≈ ${f(vy)} m/s`)),
+      S('Rapidez de impacto',fr(VF,`|v| = √(${n(p.v)}² + ${Pn(vy)}²)`,`|v| ≈ ${B(f(sp)+' m/s')}`)),
+      S('Ángulo de impacto',fr(AF,`α = tan⁻¹(${nf(-vy)} / ${n(p.v)})`,`α ≈ ${B(f(a)+'°')} bajo la horizontal`))],
+    scene:Object.assign({paths:[{h0:p.h,vx:p.v,vy:0}]},[deco('mesa','canica','piso'),deco('dron','paquete','cesped'),deco('acantilado','clavadista','agua'),deco('muro','gato','cesped')][p.ctx])};
+}});
+
+gen({id:'balcon',block:2,name:'Lanzamiento oblicuo desde altura',make(p){
+  p=Object.assign({h0:rr(5,25,0.5),v0:rr(10,22,0.5),th:rr(20,55,1),ctx:ri(3)},p);
+  const [vx,vy]=comps(p.v0,p.th);const r=quad(hg,-vy,-p.h0),t=r[1],R=vx*t,tc=vy/g,H=yAt(p.h0,vy,tc),sp=Math.hypot(vx,vy-g*t);
+  const ctx=[`Desde un balcón situado a ${n(p.h0)} m sobre el suelo se lanza una pelota con rapidez de ${n(p.v0)} m/s, a ${n(p.th)}° por encima de la horizontal. El terreno de llegada es horizontal.`,
+    `Desde un mirador a ${n(p.h0)} m sobre un lago, un turista lanza una piedra a ${n(p.v0)} m/s y ${n(p.th)}° sobre la horizontal.`,
+    `Desde el techo de un edificio de ${n(p.h0)} m, una manguera de bomberos lanza agua a ${n(p.v0)} m/s con un ángulo de ${n(p.th)}°.`][p.ctx];
+  return {text:ctx,ask:['Determina el tiempo hasta que llega al nivel del suelo.','Calcula el alcance horizontal medido desde la vertical del lanzamiento.','Determina la altura máxima respecto del suelo.','Calcula la rapidez justo antes del impacto.'],
+    fields:[F('t','t<sub>impacto</sub>','s',t,3),F('R','Alcance R','m',R,2),F('H','H<sub>máx</sub> sobre el suelo','m',H,2),F('v','Rapidez de impacto','m/s',sp,2)],
+    hints:[`Aquí y<sub>0</sub> = ${n(p.h0)} m: no puede omitirse. El impacto es y = 0 y aparece una ecuación cuadrática; la cima sigue siendo v<sub>y</sub> = 0.`,`Ordena: 4.905t² − ${f(vy)}t − ${n(p.h0)} = 0 y usa la fórmula general; quédate con la raíz positiva. No uses "la mitad del tiempo de vuelo" para la cima: salida y llegada están a alturas distintas.`],
+    steps:[DT(`y<sub>0</sub> = ${n(p.h0)} m`,`v<sub>0</sub> = ${n(p.v0)} m/s`,`θ = ${n(p.th)}°`),compStep(p.v0,p.th,vx,vy),
+      S('Tiempo hasta el suelo (y = 0)',FM(`${YF}  con y = 0`)+RE(`0 = ${n(p.h0)} + ${nf(vy)}t − ½(9.81)t²`)+DS(`4.905t² − ${nf(vy)}t − ${n(p.h0)} = 0`)+quadSteps(hg,-vy,-p.h0)+`<p>Solo la raíz positiva ocurre después del lanzamiento:</p>`+RS(`t<sub>impacto</sub> ≈ ${B(f(t,3)+' s')}`)),
+      S('Alcance (MRU)',fr(XF,`x = 0 + ${nf(vx)}(${nf(t)})`,`R ≈ ${B(f(R)+' m')}`)),
+      S('Instante de la cima',fr(`${VYF}  con v<sub>y</sub> = 0`,`t = ${nf(vy)} / 9.81`,`t<sub>cima</sub> ≈ ${f(tc,3)} s`,`t = v<sub>0y</sub> / g`)),
+      S('Altura máxima sobre el suelo',fr(YF,`y = ${n(p.h0)} + ${nf(vy)}(${nf(tc)}) − ${half(tc)}`,`H<sub>máx</sub> ≈ ${B(f(H)+' m')}`)),
+      S('Rapidez de impacto',fr(VYF,`v<sub>y</sub> = ${nf(vy)} − 9.81(${nf(t)})`,`v<sub>y</sub> ≈ ${nf(vy-g*t)} m/s`)+fr(VF,`|v| = √(${nf(vx)}² + ${Pn(vy-g*t)}²)`,`|v| ≈ ${B(f(sp)+' m/s')}`))],
+    scene:Object.assign({paths:[{h0:p.h0,vx,vy}],marks:[{t:tc,label:'cima'}]},[deco('edificio','pelota','calle'),deco('acantilado','piedra','agua',{persona:true}),deco('edificio','agua','calle')][p.ctx])};
+}});
+
+gen({id:'abajo',block:2,name:'Lanzamiento hacia abajo',make(p){
+  p=Object.assign({h:rr(8,30,0.5),v:rr(5,15,0.5),b:rr(10,35,1)},p);
+  const [vx,vyp]=comps(p.v,p.b);const vy=-vyp;const r=quad(hg,-vy,-p.h),t=r[1],R=vx*t;
+  return {text:`Desde un puente de ${n(p.h)} m sobre un río, una niña lanza una piedra a ${n(p.v)} m/s dirigida <b>${n(p.b)}° por debajo</b> de la horizontal.`,
+    ask:['Escribe la componente vertical inicial (con su signo).','¿Cuánto tarda la piedra en llegar al agua?','¿A qué distancia horizontal del puente cae?'],
+    fields:[F('vy',VY,'m/s',vy,2,{signed:true}),F('t','t','s',t,3),F('R','Distancia horizontal','m',R,2)],
+    hints:['Si la velocidad apunta hacia abajo, la componente vertical inicial es negativa: v<sub>0y</sub> = −v<sub>0</sub>·sin '+n(p.b)+'°.',`0 = ${n(p.h)} + (${f(vy)})t − 4.905t² ⟹ 4.905t² + ${f(-vy)}t − ${n(p.h)} = 0. Toma la raíz positiva y úsala en x = ${VX}·t.`],
+    steps:[DT(`y<sub>0</sub> = ${n(p.h)} m`,`v<sub>0</sub> = ${n(p.v)} m/s`,`β = ${n(p.b)}° bajo la horizontal`),
+      S('Componentes (¡con signo!)',fr(`${VX} = v<sub>0</sub> cos β`,`${VX} = ${n(p.v)} · cos ${n(p.b)}°`,`${VX} ≈ ${nf(vx)} m/s`)+fr(`${VY} = −v<sub>0</sub> sin β  (apunta hacia abajo)`,`${VY} = −${n(p.v)} · sin ${n(p.b)}°`,`${VY} ≈ ${B(f(vy)+' m/s')}`)),
+      S('Llegada al agua (y = 0)',FM(`${YF}  con y = 0`)+RE(`0 = ${n(p.h)} + (${nf(vy)})t − ½(9.81)t²`)+DS(`4.905t² + ${nf(-vy)}t − ${n(p.h)} = 0`)+quadSteps(hg,-vy,-p.h)+`<p>La raíz negativa se descarta:</p>`+RS(`t ≈ ${B(f(t,3)+' s')}`)),
+      S('Distancia horizontal (MRU)',fr(XF,`x = 0 + ${nf(vx)}(${nf(t)})`,`x ≈ ${B(f(R)+' m')}`)+`<p class="note">Comparado con soltarla horizontalmente, lanzarla hacia abajo reduce el tiempo de caída.</p>`)],
+    scene:Object.assign({paths:[{h0:p.h,vx,vy}]},deco('puente','piedra','agua'))};
+}});
+
+gen({id:'dosAlturas',block:2,name:'La misma catapulta a dos alturas',make(p){
+  p=Object.assign({v:rr(5,9,0.5),th:rr(30,55,1),hA:rr(0.2,0.6,0.1)},p);
+  if(p.hB==null)p.hB=+(p.hA+rr(0.5,1.5,0.1)).toFixed(2);
+  const [vx,vy]=comps(p.v,p.th);const tA=tGround(p.hA,vy),tB=tGround(p.hB,vy),RA=vx*tA,RB=vx*tB,dR=RB-RA,pct=dR/RA*100;
+  return {text:`Una catapulta lanza una canica con rapidez inicial de ${n(p.v)} m/s y ángulo de ${n(p.th)}°. Se hacen dos lanzamientos: A, desde ${n(p.hA)} m de altura; y B, desde ${n(p.hB)} m. La rapidez y el ángulo de salida son los mismos en ambos.`,
+    ask:['Calcula el alcance de cada lanzamiento.','¿Cuántos metros aumenta el alcance de A a B?','Calcula el aumento porcentual tomando A como referencia.'],
+    fields:[F('RA','R<sub>A</sub>','m',RA,2),F('RB','R<sub>B</sub>','m',RB,2),F('dR','ΔR','m',dR,2),F('pct','Aumento','%',pct,2)],
+    hints:['Las componentes son las mismas en A y en B; solo cambia y<sub>0</sub>. Resuelve y = 0 dos veces (una cuadrática para cada altura).',`4.905t² − ${f(vy)}t − y<sub>0</sub> = 0 con y<sub>0</sub> = ${n(p.hA)} y luego ${n(p.hB)}. Alcance = ${f(vx)}·t. Porcentaje = (R<sub>B</sub> − R<sub>A</sub>)/R<sub>A</sub> × 100.`],
+    steps:[DT(`v<sub>0</sub> = ${n(p.v)} m/s`,`θ = ${n(p.th)}°`,`y<sub>0A</sub> = ${n(p.hA)} m`,`y<sub>0B</sub> = ${n(p.hB)} m`),compStep(p.v,p.th,vx,vy),
+      S('Lanzamiento A: tiempo (y = 0)',FM(`${YF}  con y = 0`)+RE(`0 = ${n(p.hA)} + ${nf(vy)}t − ½(9.81)t²`)+DS(`4.905t² − ${nf(vy)}t − ${n(p.hA)} = 0`)+quadSteps(hg,-vy,-p.hA)+RS(`t<sub>A</sub> ≈ ${f(tA,3)} s (la positiva)`)),
+      S('Lanzamiento A: alcance',fr(XF,`x = 0 + ${nf(vx)}(${nf(tA)})`,`R<sub>A</sub> ≈ ${B(f(RA)+' m')}`)),
+      S('Lanzamiento B: tiempo (y = 0)',FM(`${YF}  con y = 0`)+RE(`0 = ${n(p.hB)} + ${nf(vy)}t − ½(9.81)t²`)+DS(`4.905t² − ${nf(vy)}t − ${n(p.hB)} = 0`)+quadSteps(hg,-vy,-p.hB)+RS(`t<sub>B</sub> ≈ ${f(tB,3)} s (la positiva)`)),
+      S('Lanzamiento B: alcance',fr(XF,`x = 0 + ${nf(vx)}(${nf(tB)})`,`R<sub>B</sub> ≈ ${B(f(RB)+' m')}`)),
+      S('Comparación',fr(`ΔR = R<sub>B</sub> − R<sub>A</sub>`,`ΔR = ${nf(RB)} − ${nf(RA)}`,`ΔR ≈ ${B(f(dR)+' m')}`)+fr(`aumento = ΔR / R<sub>A</sub> × 100 %`,`aumento = ${nf(dR)} / ${nf(RA)} × 100 %`,`aumento ≈ ${B(f(pct)+' %')}`))],
+    scene:Object.assign({paths:[{h0:p.hA,vx,vy,label:'A'},{h0:p.hB,vx,vy,label:'B'}]},deco('catapulta','canica','piso'))};
+}});
+
+gen({id:'complementarios',block:2,name:'Ángulos complementarios',make(p){
+  p=Object.assign({v:rr(12,25,1),a:pick([15,20,25,30,35,40])},p);
+  const b=90-p.a;const [x1,y1]=comps(p.v,p.a),[x2,y2]=comps(p.v,b);const R1=x1*y1/hg,R2=x2*y2/hg,H1=y1*y1/(2*g),H2=y2*y2/(2*g);
+  return {text:`Una lanzadora de bala hace dos pruebas desde el suelo, ambas a ${n(p.v)} m/s: una con ${p.a}° y otra con ${b}° sobre la horizontal. (Supón que la bala sale desde el nivel del suelo.)`,
+    ask:[`Calcula el alcance con ${p.a}° y con ${b}°.`,`Calcula la altura máxima con ${b}°.`,'¿Cuál de los dos tiros sube más alto?'],
+    fields:[F('R1',`R (${p.a}°)`,'m',R1,2),F('R2',`R (${b}°)`,'m',R2,2),F('H2',`H<sub>máx</sub> (${b}°)`,'m',H2,2),C('hi','¿Cuál sube más?',[`${p.a}°`,`${b}°`,'Igual'],1)],
+    hints:['Para cada ángulo: componentes, tiempo de vuelo con y = 0 (t = v<sub>0y</sub>/4.905) y alcance con x = v<sub>0x</sub>·t.',`Con ${p.a}°: ${VX} ≈ ${f(x1)}, ${VY} ≈ ${f(y1)}. Con ${b}°: ${VX} ≈ ${f(x2)}, ${VY} ≈ ${f(y2)}. ¿Notas algo en los valores intercambiados?`],
+    steps:[DT(`v<sub>0</sub> = ${n(p.v)} m/s`,`θ<sub>1</sub> = ${p.a}°`,`θ<sub>2</sub> = ${b}°`,`y<sub>0</sub> = 0`),
+      S(`Tiro a ${p.a}°: componentes`,fr(`${VX} = v<sub>0</sub> cos θ`,`${VX} = ${n(p.v)} · cos ${p.a}°`,`${VX} ≈ ${nf(x1)} m/s`)+fr(`${VY} = v<sub>0</sub> sin θ`,`${VY} = ${n(p.v)} · sin ${p.a}°`,`${VY} ≈ ${nf(y1)} m/s`)),
+      S(`Tiro a ${p.a}°: tiempo y alcance`,fr(`${YF}  con y<sub>0</sub> = 0 e y = 0`,`t = 2(${nf(y1)}) / 9.81`,`t ≈ ${f(y1/hg,3)} s`,`t(v<sub>0y</sub> − ½gt) = 0  ⟹  t = 2v<sub>0y</sub> / g`)+fr(XF,`x = 0 + ${nf(x1)}(${nf(y1/hg)})`,`R ≈ ${B(f(R1)+' m')}`)),
+      S(`Tiro a ${b}°: componentes`,fr(`${VX} = v<sub>0</sub> cos θ`,`${VX} = ${n(p.v)} · cos ${b}°`,`${VX} ≈ ${nf(x2)} m/s`)+fr(`${VY} = v<sub>0</sub> sin θ`,`${VY} = ${n(p.v)} · sin ${b}°`,`${VY} ≈ ${nf(y2)} m/s`)),
+      S(`Tiro a ${b}°: tiempo y alcance`,fr(`t = 2v<sub>0y</sub> / g`,`t = 2(${nf(y2)}) / 9.81`,`t ≈ ${f(y2/hg,3)} s`)+fr(XF,`x = 0 + ${nf(x2)}(${nf(y2/hg)})`,`R ≈ ${B(f(R2)+' m')}`)),
+      S(`Altura máxima a ${b}°`,fr(`${VYF}  con v<sub>y</sub> = 0`,`t = ${nf(y2)} / 9.81`,`t<sub>cima</sub> ≈ ${f(y2/g,3)} s`,`t = v<sub>0y</sub> / g`)+fr(YF,`y = 0 + ${nf(y2)}(${nf(y2/g)}) − ${half(y2/g)}`,`H<sub>máx</sub> ≈ ${B(f(H2)+' m')}`)),
+      S('Interpretación',`Los alcances son iguales: las componentes simplemente se intercambian. Pero el tiro de ${b}° sube mucho más (H ≈ ${f(H2)} m frente a ${f(H1)} m) y pasa más tiempo en el aire.`)],
+    scene:Object.assign({paths:[{h0:0,vx:x1,vy:y1,label:p.a+'°'},{h0:0,vx:x2,vy:y2,label:b+'°'}]},deco('persona','bala','cesped'))};
+}});
+
+/* ---------- Bloque III ---------- */
+gen({id:'dosPasos',block:3,name:'Dos pasos por la misma altura',make(p){
+  p=Object.assign({v0:rr(15,28,0.5),th:rr(40,70,1)},p);
+  const [vx,vy]=comps(p.v0,p.th);const H=vy*vy/(2*g);
+  if(p.Y==null)p.Y=roundTo((0.3+0.5*rnd())*H,0.5);
+  const [t1,t2]=tAtY(0,vy,p.Y);const x1=vx*t1,x2=vx*t2,v1=vy-g*t1;
+  return {text:`Una pelota se lanza desde el suelo con rapidez de ${n(p.v0)} m/s y ángulo de ${n(p.th)}°.`,
+    ask:[`Determina los dos instantes en que la pelota está a ${n(p.Y)} m sobre el suelo.`,'Calcula su posición horizontal en cada uno.','Determina v<sub>y</sub> en el primer paso (ascenso).'],
+    fields:[F('t1','t<sub>1</sub> (subiendo)','s',t1,3),F('t2','t<sub>2</sub> (bajando)','s',t2,3),F('x1','x<sub>1</sub>','m',x1,2),F('x2','x<sub>2</sub>','m',x2,2),F('v1','v<sub>y</sub> en t<sub>1</sub>','m/s',v1,2,{signed:true})],
+    hints:[`Plantea y(t) = ${n(p.Y)}. Sale una cuadrática con <b>dos raíces positivas</b>: una al subir y otra al bajar. Ambas son válidas.`,`4.905t² − ${f(vy)}t + ${n(p.Y)} = 0. Usa t = [−B ± √(B² − 4AC)]/(2A) con A = 4.905, B = −${f(vy)}, C = ${n(p.Y)}.`],
+    steps:[DT(`v<sub>0</sub> = ${n(p.v0)} m/s`,`θ = ${n(p.th)}°`,`y<sub>0</sub> = 0`,`altura buscada Y = ${n(p.Y)} m`),compStep(p.v0,p.th,vx,vy),
+      S(`Instantes en que y = ${n(p.Y)} m`,FM(`${YF}  con y = ${n(p.Y)}`)+RE(`${n(p.Y)} = ${nf(vy)}t − ½(9.81)t²`)+DS(`4.905t² − ${nf(vy)}t + ${n(p.Y)} = 0`)+quadSteps(hg,-vy,p.Y)+`<p>Las dos raíces son positivas: ambas valen.</p>`+RS(`t<sub>1</sub> ≈ ${B(f(t1,3)+' s')}  ,  t<sub>2</sub> ≈ ${B(f(t2,3)+' s')}`)),
+      S('Posiciones horizontales',FM(XF)+RE(`x<sub>1</sub> = 0 + ${nf(vx)}(${nf(t1)})`)+RS(`x<sub>1</sub> ≈ ${B(f(x1)+' m')}`)+RE(`x<sub>2</sub> = 0 + ${nf(vx)}(${nf(t2)})`)+RS(`x<sub>2</sub> ≈ ${B(f(x2)+' m')}`)),
+      S('¿Sube o baja?',FM(VYF)+RE(`v<sub>y</sub>(t<sub>1</sub>) = ${nf(vy)} − 9.81(${nf(t1)})`)+RS(`v<sub>y</sub>(t<sub>1</sub>) ≈ ${B(f(v1)+' m/s')} (asciende)`)+RE(`v<sub>y</sub>(t<sub>2</sub>) = ${nf(vy)} − 9.81(${nf(t2)})`)+RS(`v<sub>y</sub>(t<sub>2</sub>) ≈ ${f(vy-g*t2)} m/s (desciende)`)+`<p class="note">Mismo tamaño, signo opuesto: la parábola es simétrica respecto de la cima.</p>`)],
+    scene:Object.assign({paths:[{h0:0,vx,vy}],marks:[{t:t1,label:'t₁'},{t:t2,label:'t₂'}],hline:p.Y},deco('persona','pelota','cesped'))};
+}});
+
+gen({id:'pared',block:3,name:'Una pared en la trayectoria',make(p){
+  p=Object.assign({h0:rr(0.5,2,0.1),v0:rr(15,25,0.5),th:rr(25,50,1)},p);
+  const [vx,vy]=comps(p.v0,p.th);const R=vx*tGround(p.h0,vy);
+  if(p.xw==null)p.xw=roundTo((0.45+0.4*rnd())*R,0.5);
+  const tw=p.xw/vx,yw=yAt(p.h0,vy,tw);
+  if(p.hw==null){let hw=roundTo(yw+(rnd()-0.5)*3,0.1);if(Math.abs(hw-yw)<0.2)hw=roundTo(yw+(rnd()<.5?0.5:-0.5),0.1);p.hw=Math.max(1,hw)}
+  const over=yw>p.hw,vyw=vy-g*tw,diff=yw-p.hw;
+  return {text:`Se lanza una pelota desde ${n(p.h0)} m sobre el suelo con rapidez de ${n(p.v0)} m/s y ángulo de ${n(p.th)}°. A ${n(p.xw)} m horizontalmente del lanzamiento hay una pared vertical de ${n(p.hw)} m de altura.`,
+    ask:['Calcula el tiempo que tarda en llegar a la posición de la pared y la altura que tendría allí.','¿Supera la pared? Da la diferencia entre la altura de la pelota y el borde (positiva si pasa por encima).','Calcula v<sub>y</sub> en esa posición.'],
+    fields:[F('t','t en la pared','s',tw,3),F('y','y en la pared','m',yw,2),C('over','¿Supera la pared?',['Sí','No, choca'],over?0:1),F('d','y − altura de la pared','m',diff,2,{signed:true}),F('vy','v<sub>y</sub> en la pared','m/s',vyw,2,{signed:true})],
+    hints:[`Primero el eje horizontal: x(t) = ${n(p.xw)} te da el instante. Luego evalúas y(t) con <b>ese mismo</b> t.`,`t = ${n(p.xw)}/${f(vx)} ; y = ${n(p.h0)} + ${f(vy)}t − 4.905t². Compara con ${n(p.hw)} m.`],
+    steps:[DT(`y<sub>0</sub> = ${n(p.h0)} m`,`v<sub>0</sub> = ${n(p.v0)} m/s`,`θ = ${n(p.th)}°`,`pared en x = ${n(p.xw)} m`,`altura de la pared = ${n(p.hw)} m`),compStep(p.v0,p.th,vx,vy),
+      S('Instante en que llega a la pared (MRU)',fr(`${XF}  con x = ${n(p.xw)}`,`t = ${n(p.xw)} / ${nf(vx)}`,`t ≈ ${B(f(tw,3)+' s')}`,`t = x / v<sub>0x</sub>`)),
+      S('Altura en ese mismo instante',fr(YF,`y = ${n(p.h0)} + ${nf(vy)}(${nf(tw)}) − ${half(tw)}`,`y ≈ ${B(f(yw)+' m')}`)+`<p>${over?`Como ${f(yw)} &gt; ${n(p.hw)}, <b>supera la pared</b>.`:`Como ${f(yw)} &lt; ${n(p.hw)}, <b>choca con la pared</b>.`}</p>`),
+      S('Diferencia con el borde',fr(`d = y − altura de la pared`,`d = ${nf(yw)} − ${n(p.hw)}`,`d ≈ ${B(f(diff)+' m')}`)),
+      S('Sentido del movimiento',fr(VYF,`v<sub>y</sub> = ${nf(vy)} − 9.81(${nf(tw)})`,`v<sub>y</sub> ≈ ${B(f(vyw)+' m/s')}`)+`<p>${vyw>0?'Positiva: aún asciende.':'Negativa: ya desciende.'}</p>`)],
+    scene:Object.assign({paths:[{h0:p.h0,vx,vy,tEnd:over?null:tw}],wall:{x:p.xw,h:p.hw}},deco('persona','pelota','cesped'))};
+}});
+
+gen({id:'rapidezAlcance',block:3,name:'Rapidez necesaria para un alcance',make(p){
+  p=Object.assign({R:rr(15,50,0.5),th:rr(25,60,1),ctx:ri(3)},p);
+  const s=Math.sin(rad(p.th)),c=Math.cos(rad(p.th));const v0=Math.sqrt(hg*p.R/(s*c));const vy=v0*s,vx=v0*c,tv=vy/hg,H=vy*vy/(2*g);
+  const ctx=[`Un lanzador al nivel del suelo debe hacer que una pelota aterrice a ${n(p.R)} m, también al nivel del suelo. El ángulo está fijado en ${n(p.th)}°.`,
+    `Un cañón de confeti en un estadio está fijo a ${n(p.th)}°. El confeti debe caer a ${n(p.R)} m, al mismo nivel desde el que sale.`,
+    `Un robot de la olimpiada de robótica lanza pelotas a ${n(p.th)}° y debe encestar en una caja al nivel del suelo a ${n(p.R)} m.`][p.ctx];
+  return {text:ctx,ask:['Determina la rapidez inicial necesaria.','Calcula el tiempo total de vuelo.','Determina la altura máxima.'],
+    fields:[F('v0','v<sub>0</sub>','m/s',v0,2),F('tv','t<sub>vuelo</sub>','s',tv,3),F('H','H<sub>máx</sub>','m',H,2)],
+    hints:['No necesitas una fórmula especial: escribe x(t) e y(t) con v<sub>0</sub> desconocida. Usa y = 0 para el aterrizaje y x = R en ese mismo instante.',`De y = 0: t = v<sub>0</sub> sin θ / 4.905. Sustitúyelo en ${n(p.R)} = v<sub>0</sub> cos θ · t y despeja v<sub>0</sub>².`],
+    steps:[DT(`R = ${n(p.R)} m`,`θ = ${n(p.th)}°`,`y<sub>0</sub> = 0`,`v<sub>0</sub> = ?`),
+      S('Modelos con v<sub>0</sub> desconocida',FM(`x = v<sub>0</sub> cos θ · t`)+FM(`y = v<sub>0</sub> sin θ · t − ½gt²`)+RE(`x = v<sub>0</sub> cos ${n(p.th)}° · t  ;  y = v<sub>0</sub> sin ${n(p.th)}° · t − 4.905t²`)),
+      S('Aterrizaje (y = 0)',FM(`0 = v<sub>0</sub> sin θ · t − ½gt²`)+DS(`t = 2v<sub>0</sub> sin θ / g`)+RE(`t = 2v<sub>0</sub> sin ${n(p.th)}° / 9.81`)),
+      S('Sustituir en x = R y despejar v<sub>0</sub>',FM(`R = v<sub>0</sub> cos θ · t`)+DS(`R = v<sub>0</sub> cos θ · (2v<sub>0</sub> sin θ / g)  ⟹  v<sub>0</sub> = √(gR / (2 sin θ cos θ))`)+RE(`v<sub>0</sub> = √(9.81 · ${n(p.R)} / (2 · sin ${n(p.th)}° · cos ${n(p.th)}°))`)+RS(`v<sub>0</sub> ≈ ${B(f(v0)+' m/s')}`)),
+      S('Tiempo de vuelo',fr(`t = 2v<sub>0</sub> sin θ / g`,`t = 2(${nf(v0)})(sin ${n(p.th)}°) / 9.81`,`t ≈ ${B(f(tv,3)+' s')}`)),
+      S('Altura máxima',`Sale y llega a la misma altura, así que la cima está en la mitad del vuelo: t = ${f(tv/2,3)} s.`+fr(YF,`y = 0 + ${nf(vy)}(${nf(tv/2)}) − ${half(tv/2)}`,`H<sub>máx</sub> ≈ ${B(f(H)+' m')}`))],
+    scene:Object.assign({paths:[{h0:0,vx,vy}],target:{x:p.R,y:0}},[deco('persona','pelota','cesped',{meta:'caja'}),deco('canon','confeti','cesped'),deco('robot','pelota','piso',{meta:'caja'})][p.ctx])};
+}});
+
+gen({id:'techo',block:3,name:'Aterrizar sobre un techo',make(p){
+  p=Object.assign({v0:rr(12,22,0.5),th:rr(40,65,1)},p);
+  const [vx,vy]=comps(p.v0,p.th);const Hm=vy*vy/(2*g);
+  if(p.Y==null)p.Y=roundTo((0.3+0.4*rnd())*Hm,0.1);
+  const r=tAtY(0,vy,p.Y),t=r[1],x=vx*t,vyt=vy-g*t;
+  return {text:`En un juego de feria, una pelota lanzada desde el suelo a ${n(p.v0)} m/s y ${n(p.th)}° debe caer sobre el techo plano de una caseta de ${n(p.Y)} m de altura. La pelota cae sobre el techo mientras desciende.`,
+    ask:['¿En qué instante toca el techo?','¿A qué distancia horizontal del lanzamiento?','¿Cuál es su componente vertical de velocidad al tocarlo?'],
+    fields:[F('t','t (descenso)','s',t,3),F('x','x','m',x,2),F('vy','v<sub>y</sub>','m/s',vyt,2,{signed:true})],
+    hints:[`Condición: y(t) = ${n(p.Y)}. La cuadrática tiene dos raíces positivas; la que corresponde al <b>descenso</b> es la mayor.`,`4.905t² − ${f(vy)}t + ${n(p.Y)} = 0. Raíces ≈ ${f(r[0],3)} s y ? Usa la mayor en x = ${f(vx)}·t.`],
+    steps:[DT(`v<sub>0</sub> = ${n(p.v0)} m/s`,`θ = ${n(p.th)}°`,`y<sub>0</sub> = 0`,`techo a ${n(p.Y)} m`),compStep(p.v0,p.th,vx,vy),
+      S(`Instante en que y = ${n(p.Y)} m`,FM(`${YF}  con y = ${n(p.Y)}`)+RE(`${n(p.Y)} = ${nf(vy)}t − ½(9.81)t²`)+DS(`4.905t² − ${nf(vy)}t + ${n(p.Y)} = 0`)+quadSteps(hg,-vy,p.Y)+`<p>La primera raíz es cuando pasa subiendo; cae sobre el techo al bajar, en la segunda:</p>`+RS(`t ≈ ${B(f(t,3)+' s')}`)),
+      S('Posición horizontal',fr(XF,`x = 0 + ${nf(vx)}(${nf(t)})`,`x ≈ ${B(f(x)+' m')}`)),
+      S('Velocidad vertical',fr(VYF,`v<sub>y</sub> = ${nf(vy)} − 9.81(${nf(t)})`,`v<sub>y</sub> ≈ ${B(f(vyt)+' m/s')}`))],
+    scene:Object.assign({paths:[{h0:0,vx,vy,tEnd:t}],roof:{x1:x-2,x2:x+3,h:p.Y}},deco('persona','pelota','cesped'))};
+}});
+
+/* ---------- Bloque IV ---------- */
+gen({id:'blanco',block:4,name:'Alcanzar un blanco elevado',make(p){
+  let ok=false,tries=0;const base=p||{};
+  do{
+    const ctx=base.ctx!=null?base.ctx:ri(3);
+    let q;
+    if(ctx===0)q={h0:2.0,th:rr(45,58,1),X:rr(4,7,0.1),Y:3.05};
+    else if(ctx===1)q={h0:rr(1,1.8,0.1),th:rr(35,55,1),X:rr(8,20,0.5),Y:rr(4,9,0.1)};
+    else q={h0:rr(0.8,1.6,0.1),th:rr(35,50,1),X:rr(12,22,0.5),Y:rr(1.5,4,0.1)};
+    p=Object.assign({ctx},q,base);
+    ok=p.X*Math.tan(rad(p.th))-(p.Y-p.h0)>0.5;tries++;
+  }while(!ok&&tries<40);
+  const s=Math.sin(rad(p.th)),c=Math.cos(rad(p.th));
+  const v0=Math.sqrt(hg*p.X*p.X/(c*c*(p.X*Math.tan(rad(p.th))-(p.Y-p.h0))));
+  const vx=v0*c,vy=v0*s,t=p.X/vx,vyt=vy-g*t;
+  const withWall=p.ctx===2;
+  if(withWall&&p.xw==null){p.xw=roundTo(p.X*(0.4+0.2*rnd()),0.5);const yw0=yAt(p.h0,vy,p.xw/vx);p.hw=Math.max(1,roundTo(yw0+(rnd()<0.6?-1:1)*(0.3+rnd()),0.1))}
+  const ctxT=[`Tiro libre de baloncesto: el balón sale de las manos a ${n(p.h0)} m del suelo con un ángulo de ${n(p.th)}° y debe pasar por el centro del aro, situado a ${n(p.X)} m horizontalmente y ${n(p.Y)} m de altura.`,
+    `Desde una ventana se quiere lanzar una llave a un amigo que está en un balcón: sale a ${n(p.h0)} m de altura con ${n(p.th)}° y debe llegar al punto (${n(p.X)}, ${n(p.Y)}) m.`,
+    `Una catapulta lanza una canica desde (0, ${n(p.h0)}) m a ${n(p.th)}°. Debe alcanzar un blanco puntual en (${n(p.X)}, ${n(p.Y)}) m. Entre ambos hay una pared delgada de ${withWall?n(p.hw):''} m de altura en x = ${withWall?n(p.xw):''} m.`][p.ctx];
+  const fields=[F('v0','v<sub>0</sub> necesaria','m/s',v0,2),F('t','t hasta el blanco','s',t,3),F('vy','v<sub>y</sub> al llegar','m/s',vyt,2,{signed:true})];
+  const steps=[DT(`y<sub>0</sub> = ${n(p.h0)} m`,`θ = ${n(p.th)}°`,`blanco en (${n(p.X)}, ${n(p.Y)}) m`,`v<sub>0</sub> = ?`),
+    S('Eje horizontal: despejar el tiempo',FM(`${XF}  con x = ${n(p.X)}`)+DS(`t = X / (v<sub>0</sub> cos θ)`)+RE(`t = ${n(p.X)} / (v<sub>0</sub> cos ${n(p.th)}°)`)),
+    S('Eje vertical en ese mismo instante',FM(`${YF}  con y = ${n(p.Y)}`)+RE(`${n(p.Y)} = ${n(p.h0)} + v<sub>0</sub> sin ${n(p.th)}° · t − ½(9.81)t²`)),
+    S('Sustituir t y despejar v<sub>0</sub>',DS(`Y − y<sub>0</sub> = X tan θ − gX² / (2v<sub>0</sub>² cos² θ)  ⟹  v<sub>0</sub>² = gX² / [2 cos² θ (X tan θ − (Y − y<sub>0</sub>))]`)+RE(`v<sub>0</sub>² = 9.81(${n(p.X)})² / [2 cos² ${n(p.th)}° (${n(p.X)} tan ${n(p.th)}° − ${n(p.Y-p.h0)})]`)+RS(`v<sub>0</sub> ≈ ${B(f(v0)+' m/s')}`)),
+    S('Tiempo hasta el blanco',fr(`t = X / (v<sub>0</sub> cos θ)`,`t = ${n(p.X)} / (${nf(v0)} · cos ${n(p.th)}°)`,`t ≈ ${B(f(t,3)+' s')}`)),
+    S('Velocidad vertical al llegar',fr(`v<sub>0y</sub> = v<sub>0</sub> sin θ`,`v<sub>0y</sub> = ${nf(v0)} · sin ${n(p.th)}°`,`v<sub>0y</sub> ≈ ${nf(vy)} m/s`)+fr(VYF,`v<sub>y</sub> = ${nf(vy)} − 9.81(${nf(t)})`,`v<sub>y</sub> ≈ ${B(f(vyt)+' m/s')}`)+`<p>${vyt<0?'Llega descendiendo.':'Llega todavía ascendiendo.'}</p>`)];
+  const sc=Object.assign({paths:[{h0:p.h0,vx,vy,tEnd:t}],target:{x:p.X,y:p.Y}},[deco('persona','basket','piso',{meta:'aro'}),deco('edificio','llave','calle'),deco('catapulta','canica','cesped')][p.ctx]);
+  if(withWall){const tw=p.xw/vx,yw=yAt(p.h0,vy,tw),d=yw-p.hw;fields.push(F('yw','y en la pared','m',yw,2),C('over','¿Supera la pared?',['Sí','No'],d>0?0:1));
+    steps.push(S('Revisar la pared',fr(`${XF}  con x = ${n(p.xw)}`,`t = ${n(p.xw)} / ${nf(vx)}`,`t ≈ ${f(tw,3)} s`,`t = x / v<sub>0x</sub>`)+fr(YF,`y = ${n(p.h0)} + ${nf(vy)}(${nf(tw)}) − ${half(tw)}`,`y ≈ ${B(f(yw)+' m')}`)+`<p>${d>0?`Supera la pared por ${f(d)} m.`:`Choca con la pared: le faltan ${f(-d)} m. Con este ángulo no hay forma de llegar al blanco.`}</p>`));
+    sc.wall={x:p.xw,h:p.hw};if(d<=0)sc.paths[0].tEnd=tw}
+  return {text:ctxT,ask:['Determina la rapidez inicial necesaria.','Calcula el tiempo hasta el blanco y v<sub>y</sub> al llegar.'].concat(withWall?['Calcula la altura en la pared y decide si la supera.']:[]),
+    fields,hints:['No memorices una fórmula de "blancos": despeja t del MRU horizontal y sustitúyelo en el modelo vertical.',`t = ${n(p.X)}/(v<sub>0</sub>·cos ${n(p.th)}°). Al sustituir en y(t) = ${n(p.Y)} queda una ecuación solo con v<sub>0</sub>²: ${n(p.Y)} − ${n(p.h0)} = ${n(p.X)}·tan ${n(p.th)}° − 4.905·${n(p.X)}²/(v<sub>0</sub>² cos² ${n(p.th)}°).`],
+    steps,scene:sc};
+}});
+
+gen({id:'reconstruir',block:4,name:'Reconstruir un lanzamiento',make(p){
+  p=Object.assign({vx:rr(8,20,1),vy:rr(5,15,1),h0:rr(2,10,1),t1:1,t2:2},p);
+  const o=t=>[p.vx*t,yAt(p.h0,p.vy,t)];const [x1,y1]=o(p.t1),[x2,y2]=o(p.t2);
+  const v0=Math.hypot(p.vx,p.vy),th=deg(Math.atan2(p.vy,p.vx));
+  const k1=y1+hg*p.t1*p.t1,k2=y2+hg*p.t2*p.t2;
+  return {text:`Un proyectil se lanza hacia la derecha en t = 0, desde x<sub>0</sub> = 0 y una altura h<sub>0</sub> desconocida. Un sensor registra: en t = ${n(p.t1)} s está en (${f(x1,2)}, ${f(y1,3)}) m y en t = ${n(p.t2)} s en (${f(x2,2)}, ${f(y2,3)}) m.`,
+    ask:[`Determina ${VX}, ${VY} y h<sub>0</sub>.`,'Calcula la rapidez inicial y el ángulo de lanzamiento.'],
+    fields:[F('vx',VX,'m/s',p.vx,2),F('vy',VY,'m/s',p.vy,2),F('h0','h<sub>0</sub>','m',p.h0,2),F('v0','v<sub>0</sub>','m/s',v0,2),F('th','θ','°',th,2)],
+    hints:['Eje horizontal: x = v<sub>0x</sub>·t con un solo dato ya sale v<sub>0x</sub>. Eje vertical: escribe una ecuación por cada observación; quedan dos incógnitas (h<sub>0</sub> y v<sub>0y</sub>).',`${f(y1,3)} = h<sub>0</sub> + v<sub>0y</sub>(${n(p.t1)}) − 4.905(${n(p.t1)})² y ${f(y2,3)} = h<sub>0</sub> + v<sub>0y</sub>(${n(p.t2)}) − 4.905(${n(p.t2)})². Réstalas para eliminar h<sub>0</sub>.`],
+    steps:[DT(`x<sub>0</sub> = 0`,`t = ${n(p.t1)} s: (${f(x1)}, ${f(y1,3)}) m`,`t = ${n(p.t2)} s: (${f(x2)}, ${f(y2,3)}) m`,`h<sub>0</sub>, v<sub>0x</sub>, v<sub>0y</sub> = ?`),
+      S('Eje horizontal (MRU)',fr(`${XF}  con x<sub>0</sub> = 0`,`${VX} = ${f(x1)} / ${n(p.t1)}`,`${VX} = ${B(f(p.vx)+' m/s')}`,`v<sub>0x</sub> = x / t`)+`<p class="note">Comprobación: ${f(p.vx)} · ${n(p.t2)} = ${f(x2)} ✓</p>`),
+      S('Una ecuación vertical por observación',FM(`${YF}  con y<sub>0</sub> = h<sub>0</sub>`)+RE(`${f(y1,3)} = h<sub>0</sub> + ${VY}(${n(p.t1)}) − ½(9.81)(${n(p.t1)})²`)+DS(`h<sub>0</sub> + ${n(p.t1)}${VY} = ${f(k1,3)}`)+RE(`${f(y2,3)} = h<sub>0</sub> + ${VY}(${n(p.t2)}) − ½(9.81)(${n(p.t2)})²`)+DS(`h<sub>0</sub> + ${n(p.t2)}${VY} = ${f(k2,3)}`)),
+      S('Restar las dos ecuaciones',DS(`(h<sub>0</sub> + ${n(p.t2)}${VY}) − (h<sub>0</sub> + ${n(p.t1)}${VY}) = ${f(k2,3)} − ${f(k1,3)}`)+RE(`${VY} = (${f(k2,3)} − ${f(k1,3)}) / (${n(p.t2)} − ${n(p.t1)})`)+RS(`${VY} = ${B(f(p.vy)+' m/s')}`)+RE(`h<sub>0</sub> = ${f(k1,3)} − ${n(p.t1)}(${f(p.vy)})`)+RS(`h<sub>0</sub> = ${B(f(p.h0)+' m')}`)),
+      S('Rapidez inicial',fr(`v<sub>0</sub> = √(${VX}² + ${VY}²)`,`v<sub>0</sub> = √(${f(p.vx)}² + ${f(p.vy)}²)`,`v<sub>0</sub> ≈ ${B(f(v0)+' m/s')}`)),
+      S('Ángulo de lanzamiento',fr(`θ = tan⁻¹(${VY} / ${VX})`,`θ = tan⁻¹(${f(p.vy)} / ${f(p.vx)})`,`θ ≈ ${B(f(th)+'°')}`))],
+    scene:Object.assign({paths:[{h0:p.h0,vx:p.vx,vy:p.vy}],marks:[{t:p.t1,label:'t = '+n(p.t1)},{t:p.t2,label:'t = '+n(p.t2)}]},deco('persona','pelota','cesped'))};
+}});
+
+gen({id:'carritoMRU',block:4,name:'Canica sobre un carrito',make(p){
+  let tries=0;const base=p||{};
+  do{p=Object.assign({h:rr(0.8,4,0.1),v:rr(3,9,0.5),x0:rr(1,4,0.5)},base);tries++}
+  while(p.v*Math.sqrt(p.h/hg)<p.x0+0.5&&tries<40);
+  const t=Math.sqrt(p.h/hg),x=p.v*t,vc=(x-p.x0)/t;
+  return {text:`Una canica sale horizontalmente desde (0, ${n(p.h)}) m con v<sub>0x</sub> = ${n(p.v)} m/s. En ese mismo instante, un carrito de altura despreciable que está en x = ${n(p.x0)} m arranca hacia la derecha con velocidad constante.`,
+    ask:['¿Cuánto tarda la canica en llegar al suelo y dónde cae?','¿Qué velocidad debe tener el carrito para que la canica caiga justo sobre él?'],
+    fields:[F('t','t de caída','s',t,3),F('x','x de impacto','m',x,2),F('vc','v del carrito','m/s',vc,2)],
+    hints:['Dos cuerpos, un mismo reloj. Calcula primero cuándo y dónde cae la canica; el carrito debe estar en ese lugar en ese mismo instante.',`x<sub>carrito</sub> = ${n(p.x0)} + v·t. Iguálalo a la posición de impacto de la canica usando el tiempo de caída.`],
+    steps:[DT(`canica: y<sub>0</sub> = ${n(p.h)} m, ${VX} = ${n(p.v)} m/s, ${VY} = 0`,`carrito: x<sub>0</sub> = ${n(p.x0)} m, v constante = ?`),
+      S('Caída de la canica (y = 0)',FM(`${YF}  con v<sub>0y</sub> = 0 e y = 0`)+DS(`t = √(2y<sub>0</sub> / g)`)+RE(`t = √(2 · ${n(p.h)} / 9.81)`)+RS(`t ≈ ${B(f(t,3)+' s')}`)),
+      S('Dónde cae la canica',fr(XF,`x = 0 + ${n(p.v)}(${nf(t)})`,`x ≈ ${B(f(x)+' m')}`)),
+      S('Velocidad del carrito',fr(`x<sub>carrito</sub> = x<sub>0</sub> + v·t`,`v = (${nf(x)} − ${n(p.x0)}) / ${nf(t)}`,`v ≈ ${B(f(vc)+' m/s')}`,`v = (x − x<sub>0</sub>) / t`)+`<p class="note">Para coincidir no basta la misma x: también deben coincidir en altura en ese instante (aquí, ambos en el suelo).</p>`)],
+    scene:Object.assign({paths:[{h0:p.h,vx:p.v,vy:0}],cart:{x0:p.x0,v:vc,a:0,y:0}},deco('mesa','canica','piso'))};
+}});
+
+gen({id:'carritoAcel',block:4,name:'Lanzamiento con retraso a un carrito',make(p){
+  let tries=0,ok=false;const base=p||{};let tf,xb,T,tau;
+  do{p=Object.assign({x0:rr(5,10,0.5),vc:rr(0.5,2,0.5),a:rr(0.2,0.8,0.1),yb:rr(0.8,1.2,0.1),h:rr(1.5,2.5,0.1),v:rr(12,16,0.5),th:rr(35,50,1)},base);
+    const [vx,vy]=comps(p.v,p.th);tf=tAtY(p.h,vy,p.yb)[1];xb=vx*tf;T=quad(p.a/2,p.vc,p.x0-xb)[1];tau=T-tf;ok=tau>0.3;tries++}while(!ok&&tries<60);
+  const [vx,vy]=comps(p.v,p.th);const vcart=p.vc+p.a*T;
+  return {text:`En t = 0 un carrito está en x = ${n(p.x0)} m, se mueve hacia la derecha a ${n(p.vc)} m/s y acelera a ${n(p.a)} m/s². Lleva una canasta cuyo centro está a ${n(p.yb)} m del suelo. Un lanzador fijo en (0, ${n(p.h)}) m espera un tiempo τ y dispara una pelota a ${n(p.v)} m/s y ${n(p.th)}° para que entre en la canasta mientras desciende.`,
+    ask:['Calcula el tiempo de vuelo de la pelota hasta la altura de la canasta.','¿Cuánto debe esperar el lanzador (τ)?','¿En qué posición x ocurre el encuentro?'],
+    fields:[F('tf','t de vuelo','s',tf,3),F('tau','τ','s',tau,3),F('x','x del encuentro','m',xb,2),F('vcart','Rapidez del carrito al encuentro','m/s',vcart,2)],
+    hints:[`Empieza por la pelota: y = ${n(p.yb)} durante el descenso (raíz mayor). Eso fija dónde está la pelota al llegar a la canasta.`,`El carrito sigue un MRUV: x = ${n(p.x0)} + ${n(p.vc)}T + ½(${n(p.a)})T². Iguala a x de la pelota, resuelve T (desde t = 0) y luego τ = T − t<sub>vuelo</sub>.`],
+    steps:[DT(`lanzador en (0, ${n(p.h)}) m`,`v<sub>0</sub> = ${n(p.v)} m/s, θ = ${n(p.th)}°`,`canasta a ${n(p.yb)} m`,`carrito: x<sub>0</sub> = ${n(p.x0)} m, v<sub>c0</sub> = ${n(p.vc)} m/s, a = ${n(p.a)} m/s²`),compStep(p.v,p.th,vx,vy),
+      S('Vuelo hasta la altura de la canasta',FM(`${YF}  con y = ${n(p.yb)}`)+RE(`${n(p.yb)} = ${n(p.h)} + ${nf(vy)}t − ½(9.81)t²`)+DS(`4.905t² − ${nf(vy)}t + ${nf(p.yb-p.h)} = 0`)+quadSteps(hg,-vy,p.yb-p.h)+`<p>Entra en la canasta bajando: se usa la raíz mayor.</p>`+RS(`t<sub>vuelo</sub> ≈ ${B(f(tf,3)+' s')}`)),
+      S('Lugar del encuentro',fr(XF,`x = 0 + ${nf(vx)}(${nf(tf)})`,`x ≈ ${B(f(xb)+' m')}`)),
+      S('¿Cuándo llega el carrito ahí?',FM(`x<sub>c</sub> = x<sub>0</sub> + v<sub>c0</sub>T + ½aT²`)+RE(`${nf(xb)} = ${n(p.x0)} + ${n(p.vc)}T + ½(${n(p.a)})T²`)+DS(`${nf(p.a/2)}T² + ${n(p.vc)}T + ${Pn(p.x0-xb)} = 0`)+quadSteps(p.a/2,p.vc,p.x0-xb,'T')+RS(`T ≈ ${f(T,3)} s (la positiva, contada desde t = 0)`)),
+      S('Tiempo de espera',fr(`τ = T − t<sub>vuelo</sub>`,`τ = ${nf(T)} − ${nf(tf)}`,`τ ≈ ${B(f(tau,3)+' s')}`)),
+      S('Rapidez del carrito en el encuentro',fr(`v<sub>c</sub> = v<sub>c0</sub> + aT`,`v<sub>c</sub> = ${n(p.vc)} + ${n(p.a)}(${nf(T)})`,`v<sub>c</sub> ≈ ${B(f(vcart)+' m/s')}`))],
+    scene:Object.assign({paths:[{h0:p.h,vx,vy,t0:tau,tEnd:tf}],cart:{x0:p.x0,v:p.vc,a:p.a,y:p.yb}},deco('persona','pelota','piso'))};
+}});
+
+/* Práctica del profesor (parámetros exactos de la hoja) */
+const PRACTICA=[
+  {n:1,t:'Lanzamiento desde una cancha',id:'cima',p:{v0:22,th:35,ctx:0}},
+  {n:2,t:'Posición y velocidad durante el vuelo',id:'instante',p:{h0:1.5,v0:20,th:40,t:1.6}},
+  {n:3,t:'Regreso al nivel de lanzamiento',id:'vuelo',p:{v0:18,th:50,ctx:0}},
+  {n:4,t:'Una canica abandona una mesa',id:'horizontal',p:{ctx:0,h:1.25,v:2.4}},
+  {n:5,t:'Lanzamiento desde un balcón',id:'balcon',p:{h0:12,v0:16,th:30,ctx:0}},
+  {n:6,t:'La misma catapulta a dos alturas',id:'dosAlturas',p:{v:7,th:40,hA:0.3,hB:1.3}},
+  {n:7,t:'Dos pasos por la misma altura',id:'dosPasos',p:{v0:24,th:60,Y:12}},
+  {n:8,t:'Una pared en la trayectoria',id:'pared',p:{h0:1,v0:22,th:35,xw:25,hw:8.5}},
+  {n:9,t:'Determinar la rapidez necesaria',id:'rapidezAlcance',p:{R:30,th:40,ctx:0}},
+  {n:10,t:'Blanco elevado y obstáculo',id:'blanco',p:{ctx:2,h0:1.2,th:40,X:18,Y:3.2,xw:10,hw:5}},
+  {n:11,t:'Reconstruir un lanzamiento',id:'reconstruir',p:{vx:16,vy:12,h0:6,t1:1,t2:2}},
+  {n:12,t:'Lanzamiento con retraso hacia un carrito',id:'carritoAcel',p:{x0:8,vc:1,a:0.5,yb:1,h:2,v:14,th:40}}
+];
+
+/* Preguntas de concepto */
+const MCQ=[
+ {q:'En la cima de un lanzamiento oblicuo, la velocidad del proyectil es…',o:['Cero: el proyectil se detiene','Horizontal, igual a v<sub>0x</sub>','Vertical hacia abajo','Igual a v<sub>0</sub>'],a:1,e:'En la cima solo se anula v<sub>y</sub>. La componente horizontal sigue intacta, así que la velocidad es horizontal.'},
+ {q:'Durante el descenso, la aceleración del proyectil…',o:['Cambia de sentido','Es −9.81 m/s², igual que al subir','Es cero','Aumenta con la rapidez'],a:1,e:'En el modelo ideal a<sub>y</sub> = −g durante todo el vuelo: subiendo, en la cima y bajando.'},
+ {q:'Dos canicas salen horizontalmente de la misma mesa, una a 2 m/s y otra a 4 m/s. ¿Cuál llega antes al suelo?',o:['La de 4 m/s','La de 2 m/s','Llegan al mismo tiempo','Depende de su masa'],a:2,e:'Ambas tienen v<sub>0y</sub> = 0 y la misma altura; el tiempo de caída solo depende del eje vertical. La más rápida cae más lejos, no antes.'},
+ {q:'La gráfica x–t de un proyectil ideal es…',o:['Una recta creciente','Una parábola','Una línea horizontal','Una recta decreciente'],a:0,e:'El avance horizontal es MRU: x = v<sub>0x</sub>t, una recta con pendiente v<sub>x</sub>.'},
+ {q:'La gráfica v<sub>y</sub>–t es una recta cuya pendiente vale…',o:['+9.81 m/s²','0','−9.81 m/s²','v<sub>0y</sub>'],a:2,e:'La pendiente de v<sub>y</sub>(t) es la aceleración vertical: −g.'},
+ {q:'¿Qué representa la gráfica y–x?',o:['La altura en función del tiempo','La forma de la trayectoria en el espacio','La rapidez','La aceleración'],a:1,e:'y–x es la trayectoria espacial: ninguno de sus ejes es el tiempo. y–t también es parábola, pero significa otra cosa.'},
+ {q:'Al resolver 4.905t² − 9.54t − 9 = 0 obtienes t ≈ −0.695 s y t ≈ 2.640 s. ¿Cuál es el tiempo de impacto?',o:['−0.695 s','2.640 s','Ambos','Su suma'],a:1,e:'El movimiento empieza en t = 0; la raíz negativa queda fuera del intervalo físico.'},
+ {q:'Una pelota está a 8 m de altura en t = 0.71 s y otra vez en t = 2.30 s. Esto significa que…',o:['Hay un error de cálculo','Pasa por esa altura una vez subiendo y otra bajando','Rebotó','Solo vale la primera'],a:1,e:'Dos raíces positivas: ascenso y descenso. Ambas son válidas si ocurren antes del impacto.'},
+ {q:'Lanzas desde un balcón de 9 m. ¿Puedes encontrar la cima dividiendo el tiempo hasta el suelo entre 2?',o:['Sí, siempre','No: eso solo vale si sale y llega a la misma altura','Sí, si el ángulo es 45°','Solo si no hay viento'],a:1,e:'La simetría solo se cumple entre puntos a la misma altura. Para la cima usa v<sub>y</sub> = 0.'},
+ {q:'Si v<sub>0</sub> = 20 m/s y θ = 30°, entonces v<sub>0y</sub> vale…',o:['17.32 m/s','10.00 m/s','20.00 m/s','11.55 m/s'],a:1,e:'v<sub>0y</sub> = 20·sin 30° = 10.00 m/s.'},
+ {q:'Si aumentas solo la rapidez horizontal de una canica que sale de una mesa…',o:['Tarda más en caer','Cae más lejos y tarda lo mismo','Tarda menos en caer','No cambia nada'],a:1,e:'El tiempo depende de la altura (eje vertical). El alcance R = v<sub>0x</sub>t sí crece.'},
+ {q:'Para saber si una pelota pasa una pared en x = L, lo primero es…',o:['Calcular y en la cima','Despejar t de x(t) = L y usarlo en y(t)','Comparar el alcance con L','Calcular la rapidez'],a:1,e:'El evento "llegar a la pared" se define en el eje x. Ese mismo t se usa en y(t).'},
+ {q:'¿Qué condición marca el instante en que toca el suelo (suelo en y = 0)?',o:['v<sub>y</sub> = 0','y = 0','x = 0','v = 0'],a:1,e:'Tocar el suelo es un evento de posición: y(t) = 0.'},
+ {q:'¿Qué condición marca la altura máxima?',o:['y = 0','v<sub>x</sub> = 0','v<sub>y</sub> = 0','a = 0'],a:2,e:'En la cima la componente vertical cambia de positiva a negativa: v<sub>y</sub> = 0.'},
+ {q:'En el modelo ideal, la componente horizontal de la velocidad…',o:['Disminuye','Aumenta','Se mantiene constante','Se anula en la cima'],a:2,e:'No hay aceleración horizontal (a<sub>x</sub> = 0), así que v<sub>x</sub> = v<sub>0x</sub> siempre.'},
+ {q:'El área con signo bajo la gráfica v<sub>y</sub>–t representa…',o:['La aceleración','El desplazamiento vertical','Siempre la distancia total','La rapidez'],a:1,e:'El área con signo bajo una gráfica velocidad–tiempo es un desplazamiento, no necesariamente la distancia recorrida.'},
+ {q:'Con la misma rapidez desde el suelo, un tiro a 15° y otro a 75°…',o:['Tienen el mismo alcance','El de 75° llega más lejos','El de 15° sube más','Tardan lo mismo'],a:0,e:'Ángulos complementarios dan el mismo alcance (suelo a suelo). El de 75° sube más y tarda más.'},
+ {q:'Desde el suelo y sin rozamiento, ¿con qué ángulo se logra el mayor alcance?',o:['30°','45°','60°','90°'],a:1,e:'El alcance es proporcional a sin θ·cos θ, que es máximo en 45°.'},
+ {q:'En t = 1.5 s, v<sub>y</sub> = −3.1 m/s. El proyectil…',o:['Asciende','Desciende','Está en la cima','Está detenido'],a:1,e:'v<sub>y</sub> negativa (con +y hacia arriba) significa que baja.'},
+ {q:'Tu modelo predice un alcance de 40.30 m y el simulador muestra 40.1 m. ¿Qué concluyes?',o:['El modelo está mal','La diferencia es pequeña: puede venir del redondeo o de la lectura','El simulador está mal','Hay que repetir todo'],a:1,e:'Diferencias pequeñas suelen deberse a redondeos o a la resolución de lectura. Las grandes obligan a revisar datos y unidades.'},
+ {q:'"El simulador demuestra que el mundo real es ideal." Esto es…',o:['Verdadero','Falso'],a:1,e:'El simulador confirma el comportamiento del modelo simulado. Los datos reales pueden mostrar efectos que omitimos (rozamiento, giro…).'},
+ {q:'Una estimación es…',o:['Un valor medido con un instrumento','Un valor razonable obtenido con una comparación o cálculo sencillo','Un resultado inventado','Siempre igual a la medición'],a:1,e:'Ejemplo: una caída desde 5 m tarda "del orden de un segundo". Luego el modelo precisa ese valor.'},
+ {q:'¿Cuál de estas NO es una idealización de nuestro modelo?',o:['El proyectil es un punto','La gravedad es uniforme','Se desprecia el aire','El aire frena la pelota'],a:3,e:'En el modelo ideal ignoramos la resistencia del aire.'},
+ {q:'La rapidez a partir de las componentes se calcula como…',o:['v<sub>x</sub> + v<sub>y</sub>','√(v<sub>x</sub>² + v<sub>y</sub>²)','v<sub>x</sub>·v<sub>y</sub>','v<sub>y</sub>/v<sub>x</sub>'],a:1,e:'Es la magnitud del vector (Pitágoras).'},
+ {q:'Un tiro desde el suelo tarda 3.0 s en volver al suelo. ¿Cuándo ocurre la cima?',o:['1.5 s','3.0 s','1.0 s','No se puede saber'],a:0,e:'Salida y llegada a la misma altura: la trayectoria es simétrica y la cima está a la mitad del tiempo.'},
+ {q:'En x(t) e y(t), el tiempo t…',o:['Es distinto en cada eje','Es el mismo para los dos ejes','Solo aparece en y','Solo aparece en x'],a:1,e:'Los dos movimientos ocurren a la vez: comparten reloj. Mezclar tiempos distintos no describe una posición real.'},
+ {q:'Una piedra se lanza 20° por debajo de la horizontal. Su v<sub>0y</sub> es…',o:['Positiva','Negativa','Cero','Igual a v<sub>0x</sub>'],a:1,e:'Con +y hacia arriba, una velocidad que apunta hacia abajo tiene componente vertical negativa.'},
+ {q:'Desde un balcón de 9 m, la pelota sube 4.6 m más. Su altura máxima sobre el suelo es…',o:['4.6 m','13.6 m','9 m','No se puede saber'],a:1,e:'Distingue "altura máxima sobre el suelo" (9 + 4.6) de "cuánto sube respecto del punto de lanzamiento".'},
+ {q:'En el modelo ideal, a<sub>x</sub> vale…',o:['0','−9.81 m/s²','9.81 m/s²','Depende del ángulo'],a:0,e:'No hay fuerzas horizontales: el eje x es un MRU.'},
+ {q:'Si una pelota llega a la pared a 7.44 m de altura y la pared mide 8.00 m…',o:['Pasa por encima','Choca, unos 0.56 m por debajo del borde','Rebota hacia arriba','Falta información'],a:1,e:'Compara la altura del proyectil en ese instante con la altura de la pared: 7.44 &lt; 8.00.'}
+];
+
+const GRAPHS={xt:{name:'x–t (posición horizontal)',shape:'lin_up',e:'x = v<sub>0x</sub>t: recta creciente, porque el avance horizontal es uniforme.'},
+  yt:{name:'y–t (altura)',shape:'parab',e:'y(t) tiene un término en t²: sube, alcanza un máximo y baja.'},
+  vxt:{name:'v<sub>x</sub>–t',shape:'flat_pos',e:'Línea horizontal: la componente horizontal se conserva.'},
+  vyt:{name:'v<sub>y</sub>–t',shape:'lin_down',e:'Recta descendente de pendiente −9.81 m/s² que cruza el cero en la cima.'},
+  ayt:{name:'a<sub>y</sub>–t',shape:'flat_neg',e:'Línea en −9.81 m/s²: la gravedad no cambia durante el vuelo.'}};
+const SHAPES={lin_up:t=>12*t,parab:t=>19.62*t-4.905*t*t,flat_pos:()=>12,lin_down:t=>19.62-9.81*t,flat_neg:()=>-9.81};
+
+/* Revisión de respuestas */
+function parseNum(s){if(s==null)return NaN;s=String(s).trim().replace(/−/g,'-').replace(',','.').replace(/\s/g,'');if(!s)return NaN;return Number(s)}
+function checkNum(u,a,dec){
+  if(isNaN(u))return{ok:false,msg:'Escribe un número.'};
+  const tol=Math.max(1.5*Math.pow(10,-dec),0.006*Math.abs(a));
+  if(Math.abs(u-a)<=tol)return{ok:true,exact:Math.abs(u-a)<=0.51*Math.pow(10,-dec)};
+  if(Math.abs(u+a)<=tol&&Math.abs(a)>1e-6)return{ok:false,msg:'El tamaño está bien, pero revisa el signo.'};
+  return{ok:false};
+}
+</script>
+
+<script>
+/* ================= Interfaz ================= */
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},html='')=>{const e=document.createElement(tag);for(const k in attrs){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else e.setAttribute(k,attrs[k])}if(html)e.innerHTML=html;return e};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- estado ---------- */
+const KEY='parabola-diaria-v1';
+const fresh=()=>({stats:{},practica:{},updated:0});
+let ST=fresh();let dbDoc=null;let saveT=null;
+try{const s=localStorage.getItem(KEY);if(s)ST=Object.assign(fresh(),JSON.parse(s))}catch(e){}
+function save(){ST.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}
+  if(dbDoc){clearTimeout(saveT);saveT=setTimeout(()=>{dbDoc.set(JSON.parse(JSON.stringify(ST))).catch(()=>{})},700)}}
+async function initRemote(){
+  try{if(!window.claude||!window.claude.use)return;const db=await window.claude.use('db');const user=await window.claude.use('user');if(!db||!user)return;
+    const id=await user.id();if(!id)return;const ref=db.collection('data/users/'+id).doc('progreso');
+    const snap=await ref.get();dbDoc=ref;
+    if(snap.exists){const d=snap.data();if((d.updated||0)>(ST.updated||0)){ST=Object.assign(fresh(),JSON.parse(JSON.stringify(d)));try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}else save()}
+    else save();
+    renderAll();
+  }catch(e){dbDoc=null}
+}
+
+function stat(id,ok){const s=ST.stats[id]||(ST.stats[id]={a:0,c:0});s.a++;if(ok)s.c++}
+
+/* ---------- dibujo ---------- */
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1;const w=cv.clientWidth||300,h=cv.clientHeight||200;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h}}
+function niceStep(r){const raw=r/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function pathInfo(pt){const t0=pt.t0||0;const te=pt.tEnd!=null?pt.tEnd:tGround(pt.h0,pt.vy);return{t0,te,x:t=>(pt.x0||0)+pt.vx*t,y:t=>yAt(pt.h0,pt.vy,t)}}
+/* Dibuja la escena de un problema. prog: null = vista previa (sin trayectoria); 0..1 = animación (incluye un tramo final para el polvo o la salpicadura). */
+function drawScene(cv,sc,prog){
+  const {c,w,h}=setupCanvas(cv);
+  const ink=css('--ink'),muted=css('--muted'),line=css('--line'),acc=css('--accent'),fl=css('--flame'),good=css('--good'),bg2=css('--surface-2'),surf=css('--surface');
+  const C1=css('--c1'),C3=css('--c3'),C4=css('--c4'),C5=css('--c5');
+  const cols=[acc,fl];
+  const P=sc.paths.map(pathInfo);
+  let xmax=1,ymax=1,tmax=0;
+  P.forEach(p=>{tmax=Math.max(tmax,p.t0+p.te);for(let k=0;k<=60;k++){const t=p.te*k/60;xmax=Math.max(xmax,p.x(t));ymax=Math.max(ymax,p.y(t))}});
+  if(sc.wall){xmax=Math.max(xmax,sc.wall.x*1.1);ymax=Math.max(ymax,sc.wall.h)}
+  if(sc.target){xmax=Math.max(xmax,sc.target.x*1.08);ymax=Math.max(ymax,sc.target.y*(sc.meta==='aro'?1.25:1))}
+  if(sc.roof){xmax=Math.max(xmax,sc.roof.x2);ymax=Math.max(ymax,sc.roof.h*1.2)}
+  if(sc.cart){const T=tmax;xmax=Math.max(xmax,sc.cart.x0+sc.cart.v*T+0.5*sc.cart.a*T*T+1)}
+  xmax*=1.06;ymax*=1.2;
+  // franja a la izquierda del origen para dibujar desde dónde se lanza
+  const band=sc.lanz&&!['nenufar'].includes(sc.lanz)?58:(sc.paths.some(q=>q.h0>0)?16:0);
+  const ox=36+band,pr=12,pt=12,pb=24;const W=w-ox-pr,H=h-pt-pb;
+  const s=Math.min(W/xmax,H/ymax);
+  const X=x=>ox+x*s,Y=y=>h-pb-y*s,yg=h-pb,x0=X(0);
+  const T=tmax*1.2,gt=prog==null?0:Math.min(prog*T,T);
+  c.clearRect(0,0,w,h);c.lineCap='round';c.lineJoin='round';
+  // cuadrícula
+  const st=niceStep(Math.max(W,H)/s);c.font='11px '+css('--f-mono');c.lineWidth=1;
+  c.strokeStyle=line;c.fillStyle=muted;c.globalAlpha=.6;
+  for(let x=0;X(x)<=w-pr+1;x+=st){c.beginPath();c.moveTo(X(x),pt);c.lineTo(X(x),yg);c.stroke();c.globalAlpha=1;c.textAlign='center';c.fillText(+x.toFixed(2),X(x),h-8);c.globalAlpha=.6}
+  for(let y=0;Y(y)>=pt-1;y+=st){c.beginPath();c.moveTo(36,Y(y));c.lineTo(w-pr,Y(y));c.stroke();c.globalAlpha=1;c.textAlign='right';c.fillText(+y.toFixed(2),31,Y(y)+4);c.globalAlpha=.6}
+  c.globalAlpha=1;c.textAlign='left';c.fillText('m',w-pr-10,yg-5);
+  const dark=parseInt((css('--bg')||'#ffffff').replace('#','').slice(0,2),16)<110;
+  const hash=k=>{const v=Math.sin(k*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+  const rr2=(x,y,wd,ht,r)=>{c.beginPath();if(c.roundRect)c.roundRect(x,y,wd,ht,r);else c.rect(x,y,wd,ht)};
+  // cielo: sol y nubes (solo al aire libre)
+  if(sc.suelo&&sc.suelo!=='piso'){const sx=w-pr-30,sy=pt+34;c.fillStyle=C5;c.globalAlpha=dark?.16:.3;c.beginPath();c.arc(sx,sy,13,0,7);c.fill();c.globalAlpha=dark?.06:.12;c.beginPath();c.arc(sx,sy,24,0,7);c.fill();
+    const cloud=(cx,cy,k)=>{c.beginPath();c.arc(cx,cy,8*k,0,7);c.arc(cx+10*k,cy-5*k,10*k,0,7);c.arc(cx+22*k,cy,8*k,0,7);c.rect(cx,cy-2*k,22*k,10*k);c.fill()};
+    c.fillStyle=dark?'#a9bad0':'#ffffff';c.globalAlpha=dark?.08:.8;const drift=gt*5,span=w-ox;
+    cloud(ox+((span*.12+drift)%span),pt+30,1);cloud(ox+((span*.58+drift*.6)%span),pt+56,.75);c.globalAlpha=1}
+  // suelo
+  const water=sc.suelo==='agua';
+  const groundFrom=(sc.lanz==='acantilado'||sc.lanz==='puente')?x0:36,gw=w-pr-groundFrom;
+  if(sc.suelo==='cesped'){const g1=c.createLinearGradient(0,yg,0,yg+7);g1.addColorStop(0,C3);g1.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g1;c.globalAlpha=.6;c.fillRect(groundFrom,yg,gw,7);c.globalAlpha=1;
+    c.strokeStyle=C3;c.lineWidth=1.1;for(let x=groundFrom+2;x<w-pr;x+=4.5){const hh=2+hash(x)*4.5;c.beginPath();c.moveTo(x,yg);c.quadraticCurveTo(x-1,yg-hh*.6,x-2+hash(x+1)*3,yg-hh);c.stroke()}
+    for(let x=groundFrom+24;x<w-pr;x+=40+hash(x)*36){c.fillStyle=[C4,C5,'#ffffff'][Math.floor(hash(x*3)*3)];c.beginPath();c.arc(x,yg-4,1.7,0,7);c.fill()}}
+  else if(water){const g1=c.createLinearGradient(0,yg-2,0,yg+8);g1.addColorStop(0,C1);g1.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g1;c.globalAlpha=.5;c.fillRect(groundFrom,yg-1,gw,9);c.globalAlpha=1;
+    c.strokeStyle=C1;c.lineWidth=1.8;c.beginPath();for(let x=groundFrom;x<=w-pr;x+=2){const yy=yg+1.7*Math.sin(x/7+gt*4);x===groundFrom?c.moveTo(x,yy):c.lineTo(x,yy)}c.stroke();
+    c.strokeStyle='#ffffff';c.globalAlpha=.7;c.lineWidth=1;for(let x=groundFrom+12;x<w-pr-8;x+=28){const o=Math.sin(gt*3+x)*3;c.beginPath();c.moveTo(x+o,yg+4);c.lineTo(x+o+6,yg+4);c.stroke()}c.globalAlpha=1}
+  else if(sc.suelo==='calle'){c.fillStyle=dark?'#3a3f48':'#8d939c';c.fillRect(groundFrom,yg,gw,7);c.strokeStyle='#f3f3f3';c.globalAlpha=.85;c.lineWidth=1.4;c.setLineDash([8,8]);c.beginPath();c.moveTo(groundFrom,yg+3.5);c.lineTo(w-pr,yg+3.5);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+  else if(sc.suelo==='piso'||sc.suelo==='arena'){const wood=sc.suelo==='piso';c.fillStyle=wood?'#c8955c':'#e6cf93';c.globalAlpha=dark?.55:.85;c.fillRect(groundFrom,yg,gw,7);c.globalAlpha=1;
+    if(wood){c.strokeStyle='#9c6b38';c.lineWidth=1;for(let x=groundFrom+18;x<w-pr;x+=34){c.beginPath();c.moveTo(x,yg);c.lineTo(x,yg+7);c.stroke()}}
+    else{c.fillStyle='#c4a35c';for(let x=groundFrom+3;x<w-pr;x+=6)c.fillRect(x+hash(x)*4,yg+1.5+hash(x+2)*4,1.3,1.3)}}
+  if(!water){c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.moveTo(36,yg);c.lineTo(w-pr,yg);c.stroke()}
+  if(sc.hline!=null){c.setLineDash([5,5]);c.strokeStyle=muted;c.lineWidth=1;c.beginPath();c.moveTo(36,Y(sc.hline));c.lineTo(w-pr,Y(sc.hline));c.stroke();c.setLineDash([])}
+
+  /* ---- piezas ---- */
+  // REACH: altura de la mano al lanzar (brazo arriba) en relación con la estatura
+  const ph=Math.max(26,Math.min(100,1.7*s)),realP=1.7*s>=14,REACH=1.1;
+  const SKIN='#e2ad80',HAIR='#3b2a1e',PANTS=dark?'#6a7898':'#34405a',SHOE=dark?'#0d0f14':'#1e1e1e',WOOD='#b07a43',WOOD2='#7c5129';
+  const box=(x,y,wd,ht,fill,stroke)=>{c.fillStyle=fill;c.fillRect(x,y,wd,ht);if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.strokeRect(x,y,wd,ht)}};
+  function crate(x,y,wd,ht){box(x,y,wd,ht,WOOD,WOOD2);c.strokeStyle=WOOD2;c.lineWidth=1;for(let yy=y+5;yy<y+ht-1;yy+=5){c.beginPath();c.moveTo(x,yy);c.lineTo(x+wd,yy);c.stroke()}
+    if(ht>14){c.lineWidth=2;c.beginPath();c.moveTo(x+2,y+ht-2);c.lineTo(x+wd-2,y+2);c.stroke()}}
+  function wheel(x,y,r,rot=0){c.fillStyle=dark?'#2a2a2a':'#333333';c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle='#b9b9b9';c.lineWidth=1;
+    for(let k=0;k<4;k++){const a=rot+k*Math.PI/4;c.beginPath();c.moveTo(x-r*.75*Math.cos(a),y-r*.75*Math.sin(a));c.lineTo(x+r*.75*Math.cos(a),y+r*.75*Math.sin(a));c.stroke()}
+    c.fillStyle='#b9b9b9';c.beginPath();c.arc(x,y,r*.25,0,7);c.fill()}
+  function person(hx,hy,shirt,platform=true){
+    const kick=(yg-hy)<0.3*ph;const feet=kick?yg:Math.min(yg,hy+REACH*ph);const bx=kick?hx-0.42*ph:hx-0.3*ph;
+    if(platform&&feet<yg-6){const pw=Math.max(18,0.9*ph);crate(bx-pw/2,feet,pw,yg-feet)}
+    const hip=feet-0.47*ph,sh=feet-0.8*ph,head=feet-0.92*ph,lw=Math.max(2.5,ph*.085);
+    c.lineCap='round';c.strokeStyle=PANTS;c.lineWidth=lw*1.15;c.beginPath();
+    const fA=kick?[bx-0.14*ph,feet-0.025*ph]:[bx-0.13*ph,feet-0.025*ph],fB=kick?[hx-0.07*ph,hy-0.05*ph]:[bx+0.12*ph,feet-0.025*ph];
+    c.moveTo(bx-0.03*ph,hip);c.lineTo(...fA);c.moveTo(bx+0.03*ph,hip);c.lineTo(...fB);c.stroke();
+    c.fillStyle=SHOE;[fA,fB].forEach(([x,y])=>{c.beginPath();c.ellipse(x+0.03*ph,y,0.065*ph,0.028*ph,0,0,7);c.fill()});
+    c.strokeStyle=SKIN;c.lineWidth=lw*.85;c.beginPath();c.moveTo(bx,sh+0.04*ph);c.lineTo(bx-0.16*ph,sh+0.2*ph);c.stroke();
+    c.fillStyle=shirt;rr2(bx-0.095*ph,sh-0.015*ph,0.19*ph,hip-sh+0.05*ph,0.05*ph);c.fill();
+    c.fillStyle='rgba(255,255,255,.25)';c.fillRect(bx-0.095*ph,sh+0.05*ph,0.19*ph,0.025*ph);
+    c.strokeStyle=SKIN;c.lineWidth=lw*.85;c.beginPath();c.moveTo(bx+0.04*ph,sh+0.03*ph);if(kick)c.lineTo(bx+0.2*ph,sh+0.17*ph);else c.lineTo(hx-1.5,hy+1.5);c.stroke();
+    c.fillStyle=SKIN;c.beginPath();c.arc(bx+0.01*ph,head,0.085*ph,0,7);c.fill();
+    c.fillStyle=HAIR;c.beginPath();c.arc(bx,head-0.012*ph,0.09*ph,Math.PI*1.02,Math.PI*1.98);c.fill();
+    c.fillStyle='#222';c.beginPath();c.arc(bx+0.045*ph,head-0.005*ph,Math.max(1,0.012*ph),0,7);c.fill();
+    return feet}
+  function building(top){const bw=band-6,bx=x0-bw;top=Math.min(top,yg-6);const hgt=yg-top;
+    const wall=dark?'#3a4558':'#e6dfd2',side=dark?'#2b3445':'#cec4b2',lit=dark?'#f2d27a':'#a9cde4',off=dark?'#222b3a':'#7fa6c1';
+    c.fillStyle=wall;c.fillRect(bx,top,bw,hgt);c.fillStyle=side;c.fillRect(bx,top,7,hgt);
+    c.fillStyle=dark?'#556079':'#b4a891';c.fillRect(bx-2,top-3,bw+3,4);
+    const ww=Math.max(5,bw/6.2);let k=0;
+    for(let yy=top+8;yy<yg-ww*2.8;yy+=ww*1.9)for(let xx=bx+11;xx<x0-ww*.7;xx+=ww*1.75){k++;c.fillStyle=hash(k*7.3+bw)<(dark?.55:.3)?lit:off;c.fillRect(xx,yy,ww,ww*1.2);
+      c.strokeStyle=dark?'#141a24':'#ffffff';c.lineWidth=1;c.strokeRect(xx,yy,ww,ww*1.2);c.beginPath();c.moveTo(xx+ww/2,yy);c.lineTo(xx+ww/2,yy+ww*1.2);c.stroke()}
+    const dw=Math.max(8,ww*1.3),dh=Math.min(hgt*.4,dw*1.9);c.fillStyle='#8a5f3a';c.fillRect(x0-dw-7,yg-dh,dw,dh);c.fillStyle=C5;c.beginPath();c.arc(x0-9.5,yg-dh/2,1.3,0,7);c.fill();
+    c.fillStyle=dark?'#556079':'#9a8f7d';c.fillRect(x0-16,top-1,22,3);c.fillStyle=C1;c.globalAlpha=.22;c.fillRect(x0-16,top-10,22,9);c.globalAlpha=1;
+    c.strokeStyle=ink;c.lineWidth=1.3;c.beginPath();c.moveTo(x0-16,top-10);c.lineTo(x0+6,top-10);c.lineTo(x0+6,top);c.stroke();return top}
+  function rocks(top){const rk=dark?'#6d5843':'#a8865f',rk2=dark?'#4f3f2c':'#7f6246';
+    const g1=c.createLinearGradient(0,top,0,yg);g1.addColorStop(0,rk);g1.addColorStop(1,rk2);c.fillStyle=g1;const hh=yg-top;
+    c.beginPath();c.moveTo(36,top);c.lineTo(x0+2,top);c.lineTo(x0+7,top+hh*.2);c.lineTo(x0,top+hh*.42);c.lineTo(x0+9,top+hh*.66);c.lineTo(x0+3,top+hh*.84);c.lineTo(x0+11,yg+7);c.lineTo(36,yg+7);c.closePath();c.fill();
+    c.strokeStyle=rk2;c.lineWidth=1;c.globalAlpha=.75;for(let k=1;k<5;k++){const yy=top+hh*k/5;c.beginPath();c.moveTo(36,yy);c.bezierCurveTo(52,yy-3,x0-22,yy+4,x0+3,yy-1);c.stroke()}c.globalAlpha=1;
+    c.fillStyle=rk2;[[.3,.35],[.6,.55],[.2,.8]].forEach(([a,b])=>{c.beginPath();c.ellipse(36+(x0-36)*a,top+hh*b,3,2,0,0,7);c.fill()});
+    c.fillStyle=C3;c.beginPath();c.moveTo(36,top+2);c.lineTo(x0+3,top+2);for(let x=x0+3;x>37;x-=4){c.lineTo(x-2,top-3-hash(x)*2.5);c.lineTo(x-4,top)}c.closePath();c.fill()}
+  function bricks(x,top,wd,col){top=Math.min(top,yg-4);c.fillStyle=dark?'#3b2f2f':'#ded2c7';c.fillRect(x,top,wd,yg-top);
+    const bh=6,bwid=Math.max(8,wd/2.2);let r=0;
+    for(let y=yg;y>top+0.5;y-=bh,r++){const off=r%2?bwid/2:0;const ht=Math.min(bh-1.4,y-top-0.7);if(ht<=0)break;
+      for(let xx=x-off;xx<x+wd;xx+=bwid){const a=Math.max(x+0.7,xx+0.7),b=Math.min(x+wd-0.7,xx+bwid-0.7);if(b<=a)continue;c.fillStyle=col;c.globalAlpha=.72+hash(xx*3.1+r*7)*.28;c.fillRect(a,y-ht-0.7,b-a,ht)}}
+    c.globalAlpha=1;c.fillStyle=dark?'#6b6f78':'#a9a49c';c.fillRect(x-1.5,top-3,wd+3,3.5)}
+  const BRICK=dark?'#a5503c':'#b5523b';
+  function launcher(h0,ang,pt0,lt,fired){const yh=Y(h0);
+    switch(sc.lanz){
+      case 'persona':person(x0,yh,C4);break;
+      case 'edificio':{if(realP){building(yh+REACH*ph);person(x0,yh,C4,false)}else building(yh+6);break}
+      case 'mesa':{const tw=Math.min(band+10,62),ty=yh+6;
+        c.fillStyle=WOOD2;[x0-tw+5,x0-7].forEach(lx=>{c.beginPath();c.moveTo(lx,ty+4);c.lineTo(lx+3.2,ty+4);c.lineTo(lx+2.6,yg);c.lineTo(lx+0.6,yg);c.closePath();c.fill()});
+        c.fillRect(x0-tw+2,ty+4,tw-3,3);c.fillStyle=WOOD;c.fillRect(x0-tw,ty,tw+1,5);c.fillStyle='#dcaa70';c.fillRect(x0-tw,ty,tw+1,1.5);break}
+      case 'muro':bricks(x0-26,yh+6,26,BRICK);break;
+      case 'acantilado':{const withP=sc.persona&&realP;rocks(withP?yh+REACH*ph:yh+6);if(withP)person(x0,yh,C4,false);break}
+      case 'puente':{const dy=realP?yh+REACH*ph:yh+6,st1=dark?'#5d6472':'#aaa59d',st2=dark?'#474d58':'#8a847b';
+        const pxl=x0-band/2-7;c.fillStyle=st2;c.fillRect(pxl,dy+6,14,yg+7-dy-6);c.strokeStyle=st1;c.lineWidth=1;
+        for(let y=dy+12,r=0;y<yg+6;y+=6,r++){c.beginPath();c.moveTo(pxl,y);c.lineTo(pxl+14,y);c.moveTo(pxl+(r%2?4:10),y);c.lineTo(pxl+(r%2?4:10),y-6);c.stroke()}
+        c.fillStyle=st1;c.fillRect(36,dy,x0-30,6);c.fillStyle=st2;c.fillRect(36,dy+5,x0-30,2);
+        c.strokeStyle=dark?'#c9ced8':'#5b616b';c.lineWidth=1.4;c.beginPath();c.moveTo(36,dy-9);c.lineTo(x0+6,dy-9);for(let x=40;x<x0+6;x+=7){c.moveTo(x,dy);c.lineTo(x,dy-9)}c.stroke();
+        if(realP)person(x0,yh,C4,false);break}
+      case 'dron':{const dx=x0-4+(fired?pt0.vx*lt*s:0),dy=yh-10;
+        c.strokeStyle=ink;c.lineWidth=2.5;c.beginPath();c.moveTo(dx-17,dy);c.lineTo(dx+17,dy);c.stroke();
+        c.fillStyle=dark?'#cfd6e3':'#2c3648';rr2(dx-9,dy-4,18,8,4);c.fill();c.fillStyle=C1;c.beginPath();c.arc(dx,dy+4,3,0,Math.PI);c.fill();
+        [-17,17].forEach((o,k)=>{c.fillStyle=ink;c.fillRect(dx+o-1,dy-6,2,6);c.fillStyle=muted;c.globalAlpha=.45;c.beginPath();c.ellipse(dx+o,dy-6,10,2.2,0,0,7);c.fill();c.globalAlpha=1;
+          const a=gt*30+k*1.7;c.strokeStyle=ink;c.lineWidth=1.3;c.beginPath();c.moveTo(dx+o-9*Math.cos(a),dy-6);c.lineTo(dx+o+9*Math.cos(a),dy-6);c.stroke()});
+        const blink=Math.floor(gt*4)%2===0;c.fillStyle=blink?'#ff4d4d':'#6a2020';c.beginPath();c.arc(dx-8,dy,1.6,0,7);c.fill();c.fillStyle=blink?'#215a33':'#4dff88';c.beginPath();c.arc(dx+8,dy,1.6,0,7);c.fill();
+        if(!fired){c.strokeStyle=muted;c.lineWidth=1;c.beginPath();c.moveTo(dx,dy+4);c.lineTo(x0,yh);c.stroke()}break}
+      case 'catapulta':{const by=Math.min(yg,yh+10);if(h0>0.35)crate(x0-44,by,44,yg-by);
+        c.fillStyle=WOOD2;c.fillRect(x0-31,by-6,31,4);wheel(x0-25,by-2,3.6,lt*4);wheel(x0-6,by-2,3.6,lt*4);
+        c.strokeStyle=WOOD;c.lineWidth=3;c.beginPath();c.moveTo(x0-24,by-6);c.lineTo(x0-15,by-17);c.lineTo(x0-6,by-6);c.stroke();
+        const pvx=x0-15,pvy=by-17,a0=Math.atan2(yh-pvy,x0-pvx),L=Math.hypot(x0-pvx,yh-pvy);
+        const a=fired?a0-1.25*Math.min(1,lt/(0.08*tmax+1e-6)):a0,ex=pvx+L*Math.cos(a),ey=pvy+L*Math.sin(a);
+        c.strokeStyle=WOOD2;c.lineWidth=3.5;c.beginPath();c.moveTo(pvx-0.55*L*Math.cos(a),pvy-0.55*L*Math.sin(a));c.lineTo(ex,ey);c.stroke();
+        c.fillStyle='#5b5b5b';c.beginPath();c.arc(pvx-0.55*L*Math.cos(a),pvy-0.55*L*Math.sin(a),4,0,7);c.fill();
+        c.strokeStyle=WOOD;c.lineWidth=2;c.beginPath();c.arc(ex,ey,4.5,a+Math.PI*.15,a+Math.PI*.85,true);c.stroke();
+        c.fillStyle=ink;c.beginPath();c.arc(pvx,pvy,2,0,7);c.fill();break}
+      case 'canon':case 'cohetera':{const a=Math.max(.15,ang),low=yg-yh<16;
+        const L=low?Math.min(24,13/Math.sin(a)):24,px=x0-L*Math.cos(a),py=yh+L*Math.sin(a);
+        if(low){c.fillStyle='#7a6046';c.globalAlpha=.6;c.beginPath();c.ellipse(x0-L*Math.cos(a)*.55,yg,L*Math.cos(a)*.55+9,14,0,0,Math.PI);c.fill();c.globalAlpha=1;
+          c.fillStyle='#7a6046';c.beginPath();c.ellipse(x0-L*Math.cos(a)-12,yg,9,5,0,Math.PI,0);c.fill()}
+        if(sc.lanz==='canon'){c.save();c.translate(px,py);c.rotate(-a);const g2=c.createLinearGradient(0,-5,0,5);g2.addColorStop(0,'#d4a556');g2.addColorStop(.5,'#8a6223');g2.addColorStop(1,'#5a3f14');
+          c.fillStyle=g2;c.beginPath();c.moveTo(-4,-6);c.lineTo(L,-4.2);c.lineTo(L,4.2);c.lineTo(-4,6);c.closePath();c.fill();c.fillStyle='#5a3f14';[L*.35,L*.72].forEach(x=>c.fillRect(x,-5.4,2,10.8));c.fillRect(L-2.5,-5,2.5,10);
+          c.fillStyle='#4a3410';c.beginPath();c.arc(-5,0,4.5,0,7);c.fill();c.restore();
+          if(!low){c.fillStyle=WOOD2;c.beginPath();c.moveTo(px-8,py+3);c.lineTo(px+10,py+3);c.lineTo(px+4,Math.min(yg,py+12));c.lineTo(px-10,Math.min(yg,py+12));c.closePath();c.fill();wheel(px,Math.min(yg-8,py+6),8,lt*3)}}
+        else{c.strokeStyle=dark?'#c9ced8':'#5b616b';c.lineWidth=2;c.beginPath();c.moveTo(px,py-2.5);c.lineTo(x0,yh-2.5);c.moveTo(px,py+2.5);c.lineTo(x0,yh+2.5);c.stroke();
+          c.lineWidth=1.5;c.beginPath();c.moveTo(px+L*.4*Math.cos(a),py-L*.4*Math.sin(a));c.lineTo(px+L*.4*Math.cos(a)-5,Math.max(py,yg));c.moveTo(px+L*.4*Math.cos(a),py-L*.4*Math.sin(a));c.lineTo(px+L*.4*Math.cos(a)+5,Math.max(py,yg));c.stroke()}
+        if(low){const sb=dark?'#8e8670':'#cbbd96',sb2=dark?'#6c6552':'#a8986c';[[x0-L*Math.cos(a)-24,0],[x0-L*Math.cos(a)-14,0],[x0-L*Math.cos(a)-19,-5],[x0+9,0]].forEach(([bx2,dy2])=>{c.fillStyle=sb;rr2(bx2-6,yg-6+dy2,12,6,3);c.fill();c.strokeStyle=sb2;c.lineWidth=1;c.stroke()})}
+        if(fired&&lt<0.2*tmax){const k=lt/(0.2*tmax);c.fillStyle=dark?'#9aa3b2':'#c8ccd2';c.globalAlpha=(1-k)*.85;
+          for(let j=0;j<4;j++){c.beginPath();c.arc(x0+Math.cos(a)*(5+j*5)*(.4+k),yh-Math.sin(a)*(5+j*5)*(.4+k)-j*2*k,3.5+j*1.6+k*6,0,7);c.fill()}c.globalAlpha=1}
+        break}
+      case 'robot':{const bx=x0-28;let by=yh+3,bh=yg-8-by;if(bh<12){by=yg-20;bh=12}
+        c.fillStyle=dark?'#8fb3d6':'#5d8fbf';rr2(bx,by,20,bh,4);c.fill();c.fillStyle=surf;rr2(bx+3,by+3,14,7,2);c.fill();
+        c.fillStyle=good;c.fillRect(bx+5,by+5,3,3);c.fillRect(bx+12,by+5,3,3);c.strokeStyle=ink;c.lineWidth=1.2;c.beginPath();c.moveTo(bx+10,by);c.lineTo(bx+10,by-5);c.stroke();
+        c.fillStyle=(Math.floor(gt*3)%2)?fl:C5;c.beginPath();c.arc(bx+10,by-6,1.9,0,7);c.fill();wheel(bx+4,yg-4,4,lt*5);wheel(bx+16,yg-4,4,lt*5);
+        c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(bx+20,by+bh*.45);c.lineTo(x0,yh);c.stroke();break}
+      case 'nenufar':{c.fillStyle=C3;c.beginPath();c.moveTo(x0,yg+1);c.ellipse(x0,yg+1,17,4.5,0,0.25,Math.PI*2-0.25);c.closePath();c.fill();c.fillStyle='#f4a6c6';c.beginPath();c.arc(x0-9,yg-1,2.4,0,7);c.fill();break}
+      default:if(h0>0)crate(x0-12,yh,12,yg-yh)
+    }}
+  const seen={};sc.paths.forEach((pt0,i)=>{const k=pt0.h0+'';if(seen[k])return;seen[k]=1;const t0=pt0.t0||0,fired=prog!=null&&gt>=t0,lt=Math.max(0,gt-t0);
+    launcher(pt0.h0,Math.atan2(pt0.vy,pt0.vx||1e-9),pt0,lt,fired)});
+
+  // pared, caseta, metas
+  if(sc.wall){const ww=Math.max(10,0.02*xmax*s);bricks(X(sc.wall.x)-ww/2,Y(sc.wall.h),ww,BRICK)}
+  if(sc.roof){const rx=X(sc.roof.x1),rw=X(sc.roof.x2)-rx,ry=Y(sc.roof.h);
+    c.fillStyle='#c9a06b';c.fillRect(rx,ry+8,rw,yg-ry-8);c.strokeStyle='#a07a48';c.lineWidth=1;for(let x=rx+6;x<rx+rw;x+=6){c.beginPath();c.moveTo(x,ry+8);c.lineTo(x,yg);c.stroke()}
+    const ch=Math.max(6,(yg-ry-8)*.45);c.fillStyle=dark?'#1b222d':'#3a2b1f';c.fillRect(rx+rw*.2,ry+14,rw*.6,ch);c.fillStyle=WOOD2;c.fillRect(rx+rw*.15,ry+14+ch,rw*.7,3);
+    c.fillStyle=C5;[.3,.45,.6].forEach((f2,k)=>{c.beginPath();c.arc(rx+rw*f2+4,ry+14+ch-3,2.5,0,7);c.fillStyle=[fl,C1,C3][k];c.fill()});
+    const n=7,sw=(rw+10)/n;for(let k=0;k<n;k++){c.fillStyle=k%2?'#ffffff':fl;c.fillRect(rx-5+k*sw,ry,sw,8);c.beginPath();c.arc(rx-5+k*sw+sw/2,ry+8,sw/2,0,Math.PI);c.fill()}
+    c.strokeStyle=muted;c.lineWidth=1;c.strokeRect(rx-5,ry,rw+10,8)}
+  if(sc.target){const tx=X(sc.target.x),ty=Y(sc.target.y);
+    if(sc.meta==='aro'){const bdx=tx+11;c.strokeStyle=dark?'#9aa3b2':'#5b616b';c.lineWidth=4;c.beginPath();c.moveTo(bdx+8,ty-10);c.lineTo(bdx+8,yg);c.stroke();c.fillStyle=dark?'#9aa3b2':'#5b616b';c.fillRect(bdx+2,yg-3,12,3);
+      c.lineWidth=2;c.beginPath();c.moveTo(bdx+3,ty-12);c.lineTo(bdx+8,ty-12);c.stroke();box(bdx,ty-30,4,34,'#ffffff',ink);c.strokeStyle=fl;c.lineWidth=1.2;c.strokeRect(bdx+0.5,ty-14,3,9);
+      c.strokeStyle=dark?'#e4ecf4':'#9aa3b2';c.lineWidth=1;for(let k=0;k<=4;k++){c.beginPath();c.moveTo(tx-10+k*5,ty);c.lineTo(tx-6+k*3,ty+13);c.stroke()}c.beginPath();c.moveTo(tx-8,ty+5);c.lineTo(tx+8,ty+5);c.moveTo(tx-6.5,ty+10);c.lineTo(tx+6.5,ty+10);c.stroke();
+      c.strokeStyle=fl;c.lineWidth=2.8;c.beginPath();c.ellipse(tx,ty,10,3,0,0,7);c.stroke();c.beginPath();c.moveTo(tx+10,ty);c.lineTo(bdx,ty);c.stroke()}
+    else if(sc.meta==='caja'){const kx=tx-15,ky=yg-16;c.fillStyle='#c99a5b';c.fillRect(kx,ky,30,16);c.fillStyle='#b38246';c.fillRect(kx,ky,30,3);
+      c.fillStyle='#d7aa6c';c.beginPath();c.moveTo(kx,ky);c.lineTo(kx-6,ky-7);c.lineTo(kx+8,ky-7);c.lineTo(kx+10,ky);c.fill();c.beginPath();c.moveTo(kx+30,ky);c.lineTo(kx+36,ky-7);c.lineTo(kx+22,ky-7);c.lineTo(kx+20,ky);c.fill();
+      c.strokeStyle='#8a5f33';c.lineWidth=1;c.strokeRect(kx,ky,30,16);c.fillStyle=fl;c.globalAlpha=.7;c.fillRect(kx+13,ky+3,4,13);c.globalAlpha=1}
+    else{[[10,'#d64545'],[7.5,'#ffffff'],[5,'#d64545'],[2.5,C5]].forEach(([r,cc])=>{c.fillStyle=cc;c.beginPath();c.arc(tx,ty,r,0,7);c.fill()});c.strokeStyle=ink;c.lineWidth=1;c.beginPath();c.arc(tx,ty,10,0,7);c.stroke()}}
+  if(sc.cart){const tt=Math.min(gt,tmax),dxm=sc.cart.v*tt+0.5*sc.cart.a*tt*tt;const cx=X(sc.cart.x0+dxm),cw=Math.max(28,0.06*xmax*s);
+    c.fillStyle=good;rr2(cx-cw/2,yg-15,cw,10,3);c.fill();c.fillStyle='rgba(255,255,255,.3)';c.fillRect(cx-cw/2+3,yg-13,cw-6,2);
+    c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.moveTo(cx-cw/2,yg-13);c.lineTo(cx-cw/2-6,yg-20);c.stroke();
+    const rot=dxm*s/4.5;wheel(cx-cw/2+6,yg-4.5,4.5,rot);wheel(cx+cw/2-6,yg-4.5,4.5,rot);
+    if(sc.cart.y>0){const by=Y(sc.cart.y);c.strokeStyle=dark?'#9aa3b2':'#5b616b';c.lineWidth=2;c.beginPath();c.moveTo(cx,yg-15);c.lineTo(cx,by+5);c.stroke();
+      c.fillStyle='#c99a5b';c.beginPath();c.moveTo(cx-11,by-7);c.lineTo(cx-7,by+5);c.lineTo(cx+7,by+5);c.lineTo(cx+11,by-7);c.closePath();c.fill();
+      c.strokeStyle='#8a5f33';c.lineWidth=1;for(let k=-1;k<=1;k++){c.beginPath();c.moveTo(cx+k*4,by-7);c.lineTo(cx+k*3,by+5);c.stroke()}c.beginPath();c.moveTo(cx-10,by-1);c.lineTo(cx+10,by-1);c.stroke()}}
+
+  /* ---- lo que vuela ---- */
+  const shade=(r,base,hi='rgba(255,255,255,.75)')=>{const g2=c.createRadialGradient(-r*.35,-r*.35,r*.1,0,0,r);g2.addColorStop(0,hi);g2.addColorStop(.35,base);g2.addColorStop(1,base);return g2};
+  function ball(x,y,ang,rot,col,skin){c.save();c.translate(x,y);const r=7;
+    switch(skin){
+      case 'balon':c.fillStyle=shade(r,'#ffffff','#ffffff');c.beginPath();c.arc(0,0,r,0,7);c.fill();c.rotate(rot);c.fillStyle='#222';c.beginPath();for(let k=0;k<5;k++){const a=k*1.2566-1.57;c.lineTo(2.8*Math.cos(a),2.8*Math.sin(a))}c.fill();
+        c.strokeStyle='#222';c.lineWidth=.8;for(let k=0;k<5;k++){const a=k*1.2566-1.57;c.beginPath();c.moveTo(2.8*Math.cos(a),2.8*Math.sin(a));c.lineTo(r*Math.cos(a),r*Math.sin(a));c.stroke()}
+        c.rotate(-rot);c.strokeStyle='#444';c.lineWidth=1;c.beginPath();c.arc(0,0,r,0,7);c.stroke();break;
+      case 'basket':c.fillStyle=shade(r+1,'#e8762b','#ffc28a');c.beginPath();c.arc(0,0,r+1,0,7);c.fill();c.rotate(rot);c.strokeStyle='#3a1d08';c.lineWidth=1;c.beginPath();c.moveTo(-r-1,0);c.lineTo(r+1,0);c.moveTo(0,-r-1);c.lineTo(0,r+1);c.stroke();c.beginPath();c.arc(-r*1.3,0,r,-.8,.8);c.stroke();c.beginPath();c.arc(r*1.3,0,r,2.34,3.94);c.stroke();break;
+      case 'golf':c.fillStyle=shade(5,'#f4f4f4','#ffffff');c.beginPath();c.arc(0,0,5,0,7);c.fill();c.strokeStyle=muted;c.lineWidth=.8;c.stroke();c.fillStyle='#bdbdbd';[[-2,-1],[1,-2.5],[2.5,1],[-1,2.5],[0,0]].forEach(([a,b])=>{c.beginPath();c.arc(a,b,.6,0,7);c.fill()});break;
+      case 'piedra':c.rotate(rot);c.fillStyle=shade(7,'#8a8580','#c9c4be');c.beginPath();c.moveTo(-6,-2);c.lineTo(-2,-6);c.lineTo(5,-4);c.lineTo(7,2);c.lineTo(2,6);c.lineTo(-5,4);c.closePath();c.fill();c.strokeStyle='#5f5b57';c.lineWidth=.8;c.stroke();break;
+      case 'canica':{const g2=c.createRadialGradient(-2,-2,.5,0,0,6);g2.addColorStop(0,'#ffffff');g2.addColorStop(.5,C1);g2.addColorStop(1,'#123b4a');c.fillStyle=g2;c.beginPath();c.arc(0,0,6,0,7);c.fill();c.rotate(rot);c.strokeStyle=C5;c.lineWidth=1.3;c.beginPath();c.arc(0,0,3,0,2.5);c.stroke();break}
+      case 'paquete':c.rotate(rot*.5);box(-7,-6,14,12,'#c99a5b');c.fillStyle='#b38246';c.fillRect(-7,-6,14,2.5);c.strokeStyle='#d64545';c.lineWidth=2.4;c.beginPath();c.moveTo(0,-6);c.lineTo(0,6);c.moveTo(-7,0);c.lineTo(7,0);c.stroke();c.fillStyle='#ffffff';c.fillRect(-1.5,-4,3,1.2);break;
+      case 'agua':c.rotate(ang);c.fillStyle=C1;c.beginPath();c.moveTo(9,0);c.quadraticCurveTo(0,-6,-5,0);c.quadraticCurveTo(0,6,9,0);c.fill();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(1,-1.5,2.5,1,0,0,7);c.fill();
+        c.fillStyle=C1;c.globalAlpha=.5;[[-9,3],[-13,-2],[-16,2]].forEach(([a,b])=>{c.beginPath();c.arc(a,b,1.5,0,7);c.fill()});c.globalAlpha=1;break;
+      case 'rugby':c.rotate(rot);c.fillStyle=shade(9,'#8b4a22','#c98a5c');c.beginPath();c.ellipse(0,0,9,5.5,0,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1;c.beginPath();c.moveTo(-3,0);c.lineTo(3,0);for(let k=-2;k<=2;k+=2){c.moveTo(k,-1.5);c.lineTo(k,1.5)}c.stroke();break;
+      case 'cohete':c.rotate(ang);c.fillStyle=fl;c.globalAlpha=.8;c.beginPath();c.moveTo(-9,-2.5);c.lineTo(-17-Math.random()*4,0);c.lineTo(-9,2.5);c.fill();c.globalAlpha=1;
+        box(-9,-3.5,14,7,surf,ink);c.fillStyle=C1;c.beginPath();c.arc(0,0,1.8,0,7);c.fill();c.fillStyle='#d64545';c.beginPath();c.moveTo(5,-3.5);c.lineTo(11,0);c.lineTo(5,3.5);c.fill();
+        c.fillStyle=C1;c.beginPath();c.moveTo(-9,-3.5);c.lineTo(-12,-7);c.lineTo(-5,-3.5);c.moveTo(-9,3.5);c.lineTo(-12,7);c.lineTo(-5,3.5);c.fill();break;
+      case 'delfin':c.rotate(ang);c.fillStyle='#7f98ad';c.beginPath();c.ellipse(0,0,12,4.5,0,0,7);c.fill();c.fillStyle='#c9d6e0';c.beginPath();c.ellipse(1,2,9,2,0,0,Math.PI);c.fill();
+        c.fillStyle='#7f98ad';c.beginPath();c.moveTo(-1,-4);c.lineTo(-5,-9);c.lineTo(-5,-3);c.fill();c.beginPath();c.moveTo(-11,0);c.lineTo(-16,-4);c.lineTo(-16,4);c.fill();c.beginPath();c.moveTo(11,0);c.lineTo(15,.5);c.lineTo(11,1.5);c.fill();c.fillStyle='#111';c.beginPath();c.arc(7,-1,1,0,7);c.fill();break;
+      case 'rana':c.fillStyle=C3;c.beginPath();c.ellipse(0,0,7,5,0,0,7);c.fill();c.strokeStyle=C3;c.lineWidth=2;c.beginPath();c.moveTo(-5,3);c.lineTo(-9,6);c.moveTo(5,3);c.lineTo(9,6);c.stroke();
+        c.fillStyle='#ffffff';[-3,3].forEach(o=>{c.beginPath();c.arc(o,-5,2.3,0,7);c.fill()});c.fillStyle='#111';[-3,3].forEach(o=>{c.beginPath();c.arc(o,-5,1,0,7);c.fill()});c.strokeStyle='#123';c.lineWidth=.8;c.beginPath();c.arc(0,0,3,.3,2.8);c.stroke();break;
+      case 'gato':c.rotate(ang*.3);c.fillStyle='#4a4038';c.beginPath();c.ellipse(-2,1,8,4.5,0,0,7);c.fill();c.beginPath();c.arc(6,-2,4,0,7);c.fill();c.beginPath();c.moveTo(4,-5);c.lineTo(5,-9);c.lineTo(7,-5);c.moveTo(7,-5);c.lineTo(9,-8);c.lineTo(9.5,-3);c.fill();
+        c.strokeStyle='#4a4038';c.lineWidth=2;c.beginPath();c.moveTo(-9,0);c.quadraticCurveTo(-14,-6,-11,-9);c.moveTo(-6,4);c.lineTo(-8,8);c.moveTo(2,4);c.lineTo(4,8);c.stroke();c.fillStyle=C5;c.beginPath();c.arc(7.5,-2.5,.9,0,7);c.fill();break;
+      case 'saltamontes':c.rotate(ang);c.fillStyle=C3;c.beginPath();c.ellipse(0,0,8,3,0,0,7);c.fill();c.strokeStyle=C3;c.lineWidth=1.5;c.beginPath();c.moveTo(-1,1);c.lineTo(-5,-5);c.lineTo(-9,3);c.moveTo(7,-1);c.lineTo(11,-6);c.stroke();c.fillStyle='#111';c.beginPath();c.arc(6,-1,.8,0,7);c.fill();break;
+      case 'clavadista':c.rotate(rot*.6);c.strokeStyle=SKIN;c.lineWidth=2.4;c.beginPath();c.moveTo(0,-4);c.lineTo(-5,-10);c.moveTo(0,-4);c.lineTo(5,-10);c.stroke();c.strokeStyle=C1;c.lineWidth=3.2;c.beginPath();c.moveTo(0,-6);c.lineTo(0,4);c.stroke();
+        c.strokeStyle=SKIN;c.lineWidth=2.4;c.beginPath();c.moveTo(0,4);c.lineTo(-3,10);c.moveTo(0,4);c.lineTo(3,10);c.stroke();c.fillStyle=SKIN;c.beginPath();c.arc(0,-9.5,2.8,0,7);c.fill();c.fillStyle=HAIR;c.beginPath();c.arc(0,-10,2.9,Math.PI,0);c.fill();break;
+      case 'bala':c.fillStyle=shade(6.5,'#4a4c52','#9da2ab');c.beginPath();c.arc(0,0,6.5,0,7);c.fill();break;
+      case 'confeti':[C1,fl,C3,C4,C5,'#b69cff'].forEach((cc,k)=>{c.save();c.rotate(rot*(1+k*.2)+k*1.05);c.fillStyle=cc;c.fillRect(3+k*.8,-1.5,4,3);c.restore()});break;
+      case 'llave':c.rotate(rot);c.strokeStyle='#d9a826';c.lineWidth=2.5;c.beginPath();c.arc(-4,0,3.5,0,7);c.moveTo(-0.5,0);c.lineTo(8,0);c.moveTo(5,0);c.lineTo(5,3);c.moveTo(8,0);c.lineTo(8,3);c.stroke();break;
+      default:c.fillStyle=shade(6.5,col);c.beginPath();c.arc(0,0,6.5,0,7);c.fill();c.rotate(rot);c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.2;c.beginPath();c.arc(0,0,6.5,-.5,.9);c.stroke();c.beginPath();c.arc(0,0,6.5,2.6,4);c.stroke()}
+    c.restore()}
+  function arrow(x1,y1,x2,y2,col){if(Math.hypot(x2-x1,y2-y1)<4)return;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-6*Math.cos(a-.45),y2-6*Math.sin(a-.45));c.lineTo(x2-6*Math.cos(a+.45),y2-6*Math.sin(a+.45));c.closePath();c.fill()}
+  const vmax=Math.max(...sc.paths.map(q=>Math.hypot(q.vx,Math.abs(q.vy)+g*(pathInfo(q).te))),1);
+
+  P.forEach((p,i)=>{const col=cols[i%2];const pt0=sc.paths[i];
+    const sp=Math.hypot(pt0.vx,pt0.vy)||1;const ax=X(p.x(0)),ay=Y(p.y(0));
+    if(pt0.label){c.fillStyle=col;c.font='bold 12px '+css('--f-body');c.textAlign='left';c.fillText(pt0.label,ax+8+i*30,ay-10)}
+    if(prog==null){
+      if(sp>0.01){const L=Math.min(46,0.18*xmax*s);arrow(ax,ay,ax+L*pt0.vx/sp,ay-L*pt0.vy/sp,col)}
+      ball(ax,ay,Math.atan2(-pt0.vy,pt0.vx),0,col,sc.bola);return}
+    const lt=Math.min(p.te,Math.max(0,gt-p.t0));
+    if(gt<p.t0){ball(ax,ay,Math.atan2(-pt0.vy,pt0.vx),0,col,sc.bola);return}
+    // trayectoria y "foto estroboscópica"
+    c.strokeStyle=col;c.lineWidth=2;c.globalAlpha=.8;c.beginPath();for(let k=0;k<=80;k++){const t=lt*k/80;const xx=X(p.x(t)),yy=Y(p.y(t));k?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke();c.globalAlpha=1;
+    const dt=p.te/10;c.fillStyle=col;c.globalAlpha=.28;for(let t=dt;t<lt-1e-6;t+=dt){c.beginPath();c.arc(X(p.x(t)),Y(p.y(t)),4.5,0,7);c.fill()}c.globalAlpha=1;
+    const bx=X(p.x(lt)),by=Y(p.y(lt));
+    // sombra en el suelo
+    if(!water||p.y(lt)>0.05){const hgt=Math.max(0,yg-by);c.fillStyle=ink;c.globalAlpha=.18*Math.max(.15,1-hgt/(H*.9));c.beginPath();c.ellipse(bx,yg,7*Math.max(.4,1-hgt/H),2.2,0,0,7);c.fill();c.globalAlpha=1}
+    const vyt=pt0.vy-g*lt,ang=Math.atan2(-vyt,pt0.vx);
+    ball(bx,by,ang,lt*7,col,sc.bola);
+    // componentes de la velocidad mientras vuela
+    const flying=lt<p.te-1e-6&&prog<1;
+    if(flying){const k=30/vmax;arrow(bx,by,bx+pt0.vx*k,by,C1);arrow(bx,by,bx,by-vyt*k,C4)}
+    // polvo o salpicadura al llegar al suelo
+    const ended=gt>p.t0+p.te,onGround=Math.abs(p.y(p.te))<0.05;
+    if(ended&&onGround){const age=(gt-p.t0-p.te)/(0.2*tmax);if(age<1){c.globalAlpha=1-age;
+      if(water){c.strokeStyle=C1;c.lineWidth=2;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(bx+k*3,yg);c.quadraticCurveTo(bx+k*6,yg-14*(1-age*.5),bx+k*9,yg-2);c.stroke()}}
+      else{c.fillStyle=muted;for(let k=-2;k<=2;k++){c.beginPath();c.arc(bx+k*6*(.5+age),yg-3-Math.abs(k)*2*age,3+age*3,0,7);c.fill()}}
+      c.globalAlpha=1}}
+  });
+  if(prog!=null&&sc.marks){sc.marks.forEach(m=>{const p=P[m.path||0];if(gt<p.t0+m.t-1e-9)return;c.fillStyle=ink;c.beginPath();c.arc(X(p.x(m.t)),Y(p.y(m.t)),3.5,0,7);c.fill();c.font='12px '+css('--f-body');c.textAlign='center';c.fillText(m.label,X(p.x(m.t)),Y(p.y(m.t))-11)})}
+  if(prog!=null&&prog<1&&P.some(p=>gt<p.t0+p.te)){c.font='11px '+css('--f-mono');c.textAlign='right';c.fillStyle=muted;c.fillText('t = '+Math.min(gt,tmax).toFixed(2)+' s',w-pr-4,pt+12);
+    c.textAlign='left';c.fillStyle=C1;c.fillText('→ vₓ',ox+4,pt+12);c.fillStyle=C4;c.fillText('↑ vᵧ',ox+44,pt+12)}
+}
+function animateScene(cv,sc){if(reduceMotion){drawScene(cv,sc,1);return}const st=performance.now(),D=3400;const fr=now=>{const p=Math.min(1,(now-st)/D);drawScene(cv,sc,p);if(p<1&&cv.isConnected)requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+
+function drawMini(cv,fn,t1,opts={}){
+  const {c,w,h}=setupCanvas(cv);const muted=css('--muted'),line=css('--line'),col=opts.color||css('--accent');
+  let lo=0,hi=0;for(let k=0;k<=60;k++){const v=fn(t1*k/60);lo=Math.min(lo,v);hi=Math.max(hi,v)}if(hi-lo<1e-6){hi+=1;lo-=1}
+  const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;const L=20,R=6,T=6,Bm=14;
+  const X=t=>L+(w-L-R)*t/t1,Y=v=>T+(h-T-Bm)*(hi-v)/(hi-lo);
+  c.clearRect(0,0,w,h);c.strokeStyle=line;c.lineWidth=1;c.beginPath();c.moveTo(L,T);c.lineTo(L,h-Bm);c.stroke();
+  c.strokeStyle=muted;c.beginPath();c.moveTo(L,Y(0));c.lineTo(w-R,Y(0));c.stroke();
+  c.fillStyle=muted;c.font='10px '+css('--f-mono');c.textAlign='right';c.fillText(opts.xl||'t',w-R,h-2);
+  if(opts.ticks){c.textAlign='right';c.fillText(+hi.toFixed(0),L-3,T+8);c.fillText(+lo.toFixed(0),L-3,h-Bm)}
+  c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();for(let k=0;k<=80;k++){const t=t1*k/80;k?c.lineTo(X(t),Y(fn(t))):c.moveTo(X(t),Y(fn(t)))}c.stroke();
+}
+
+/* ---------- navegación ---------- */
+const TABS=['aprender','teoria','practicar'];
+function show(tab){if(!TABS.includes(tab))tab='practicar';TABS.forEach(t=>{$('#v-'+t).hidden=t!==tab;document.querySelector(`[data-tab=${t}]`).toggleAttribute('aria-current',t===tab);if(t===tab)document.querySelector(`[data-tab=${t}]`).setAttribute('aria-current','page')});
+  if(tab==='aprender')drawLab();if(tab==='teoria')drawVec();window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+
+/* ---------- vista APRENDER ---------- */
+function renderAprender(){
+  const v=$('#v-aprender');
+  const L=(id,num,title,body)=>`<article class="card lesson" id="${id}"><h2><span class="num">${num}</span>${title}</h2>${body}</article>`;
+  v.innerHTML=`
+  <div><div class="eyebrow">Resumen de la guía</div><h1 style="font-size:28px;margin-top:4px">Movimiento parabólico en 10 ideas</h1></div>
+  <div class="card b4" style="display:grid;gap:10px"><div class="deckbar"><h2 style="font-size:20px">Tarjetas de repaso</h2><button type="button" class="btn ghost" id="deckShuffle" style="padding:8px 14px">Mezclar</button></div><p class="small muted">Toca una tarjeta para voltearla. Intenta responder antes de mirar.</p><div class="deck" id="deck"></div></div>
+  <nav class="toc" aria-label="Temas">${[['l-idea','Idea'],['l-conv','Convenciones'],['l-est','Estimar'],['l-dos','Dos movimientos'],['l-vec','Componentes'],['l-ev','Eventos'],['l-lab','Laboratorio y gráficas'],['l-met','Método'],['l-cuad','Cuadráticas'],['l-err','Errores'],['l-res','Resumen']].map(([a,b])=>`<a href="#${a}" data-jump="${a}">${b}</a>`).join('')}</nav>
+  ${L('l-idea','01','La idea principal',`<p>Un proyectil se analiza como <b>dos movimientos que ocurren al mismo tiempo</b>: un <b>MRU en la horizontal</b> y un <b>movimiento vertical uniformemente acelerado por la gravedad</b> (caída libre / MRUV). Con esos dos modelos explicas posición, velocidad, altura máxima y punto de llegada.</p><div class="callout"><b>Lo esencial:</b> no necesitas una fórmula distinta para cada situación. Necesitas elegir el modelo adecuado, reconocer qué condición describe el evento y conectar los dos movimientos.</div>`)}
+  ${L('l-conv','02','Convenciones para todos los problemas',`<ul><li>g = 9.81 m/s² como magnitud positiva.</li><li>+x hacia la derecha y +y hacia arriba, así que a<sub>x</sub> = 0 y a<sub>y</sub> = −g.</li><li>El tiempo empieza (t = 0) al lanzar; el suelo está en y = 0.</li><li>Se ignora la resistencia del aire y el tamaño del proyectil.</li><li>Ángulos medidos desde la horizontal; calculadora en <b>grados</b>.</li><li>Tiempos con 3 decimales; las demás magnitudes con 2.</li></ul>`)}
+  ${L('l-est','03','Estimar, predecir y medir',`<ul><li><b>Estimación:</b> un valor razonable con un cálculo sencillo. Ej.: caer desde 5 m tarda "del orden de un segundo".</li><li><b>Predicción con modelo:</b> resultado calculado con condiciones iniciales y ecuaciones; depende de las hipótesis.</li><li><b>Medición:</b> valor obtenido con un instrumento; tiene incertidumbre.</li></ul><p>Ejemplo: 0 = 5 − ½(9.81)t² ⟹ t = √(10/9.81) ≈ 1.01 s. El cálculo confirma la estimación <i>dentro del modelo ideal</i>.</p><div class="callout warn"><b>Aproximar no es inventar.</b> Una aproximación sirve cuando declaras qué supusiste y usas un procedimiento justificable.</div>`)}
+  ${L('l-dos','04','Un proyectil, dos movimientos',`<div class="formulas"><div><h3>Horizontal: MRU</h3><p class="small muted">No hay aceleración; v<sub>x</sub> es constante.</p><span class="f fbox">x = x<sub>0</sub> + v<sub>0x</sub>t</span><span class="f fbox">v<sub>x</sub> = v<sub>0x</sub></span></div>
+    <div><h3>Vertical: caída libre / MRUV</h3><p class="small muted">La gravedad cambia v<sub>y</sub> en todo instante.</p><span class="f fbox">y = y<sub>0</sub> + v<sub>0y</sub>t − ½gt²</span><span class="f fbox">v<sub>y</sub> = v<sub>0y</sub> − gt</span></div></div>
+    <div class="callout"><b>Mismo reloj.</b> Una x y una y calculadas con tiempos distintos no describen la posición de un mismo instante.</div>`)}
+  ${L('l-vec','05','Separar la velocidad inicial',`<p>Con la rapidez v<sub>0</sub> y el ángulo θ sobre la horizontal:</p><p><span class="f fbox">v<sub>0x</sub> = v<sub>0</sub> cos θ</span><span class="f fbox">v<sub>0y</sub> = v<sub>0</sub> sin θ</span></p><p>Para cualquier instante, la rapidez es la magnitud del vector:</p><p><span class="f fbox">|v| = √(v<sub>x</sub>² + v<sub>y</sub>²)</span></p><p>En la cima v<sub>y</sub> = 0, pero si v<sub>x</sub> ≠ 0 <b>el proyectil no está detenido</b>: sigue avanzando, y su aceleración sigue apuntando hacia abajo.</p>`)}
+  ${L('l-ev','06','Elegir el evento correcto',`<div class="tscroll"><table><thead><tr><th>Pregunta</th><th>Condición</th></tr></thead><tbody>
+    <tr><td>¿Cuándo está más alto?</td><td>v<sub>y</sub> = 0</td></tr><tr><td>¿Cuándo toca el suelo?</td><td>y(t) = 0</td></tr><tr><td>¿Cuándo pasa por una pared?</td><td>x(t) = L; luego y(t) con ese mismo t</td></tr><tr><td>¿Dónde está en un instante?</td><td>El mismo t en x(t) e y(t)</td></tr><tr><td>¿Entra en una meta?</td><td>Coincidir en x e y a la vez, sin chocar antes</td></tr></tbody></table></div>`)}
+  ${L('l-lab','07','Laboratorio: trayectoria y gráficas',`<p>Mueve los controles. La trayectoria, los resultados y las gráficas se recalculan con las mismas ecuaciones.</p>
+    <div class="lab"><div class="sliders">
+      <label for="sV"><span class="lt"><span>Rapidez v<sub>0</sub></span><output id="oV"></output></span><input type="range" id="sV" min="2" max="30" step="0.5" value="22"></label>
+      <label for="sT"><span class="lt"><span>Ángulo θ</span><output id="oT"></output></span><input type="range" id="sT" min="0" max="85" step="1" value="63"></label>
+      <label for="sH"><span class="lt"><span>Altura inicial y<sub>0</sub></span><output id="oH"></output></span><input type="range" id="sH" min="0" max="20" step="0.5" value="0"></label></div>
+      <canvas class="scene" id="labCv" aria-label="Trayectoria del proyectil"></canvas>
+      <div class="readouts"><div><span>t cima</span><b id="rTc"></b></div><div><span>H máx</span><b id="rH"></b></div><div><span>t vuelo</span><b id="rTv"></b></div><div><span>Alcance</span><b id="rR"></b></div></div>
+      <div class="minis">${[['mXt','x–t: recta (MRU)'],['mYt','y–t: parábola'],['mYx','y–x: trayectoria'],['mVx','v<sub>x</sub>–t: constante'],['mVy','v<sub>y</sub>–t: pendiente −g'],['mAy','a<sub>y</sub>–t: −9.81']].map(([id,c])=>`<figure><figcaption>${c}</figcaption><canvas id="${id}"></canvas></figure>`).join('')}</div>
+      <div class="callout"><b>No confundir:</b> y–t (altura frente al tiempo) e y–x (forma de la trayectoria) son parábolas, pero representan relaciones distintas. La pendiente de x(t) es v<sub>x</sub>, la de y(t) es v<sub>y</sub> y la de v<sub>y</sub>(t) es −g.</div></div>`)}
+  ${L('l-met','08','Método de resolución',`<ol><li><b>Representar:</b> dibuja salida, ejes, sentido, alturas y distancias.</li><li><b>Identificar:</b> anota datos e incógnitas; distingue rapidez de componentes con signo.</li><li><b>Separar:</b> MRU para x, caída libre / MRUV para y, con el mismo reloj.</li><li><b>Traducir:</b> convierte la pregunta en una condición (y = 0, v<sub>y</sub> = 0, x = L…).</li><li><b>Resolver:</b> despeja, factoriza o usa la fórmula cuadrática; conserva solo soluciones físicas.</li><li><b>Interpretar:</b> unidades, signos y si sube, baja o choca.</li></ol>`)}
+  ${L('l-cuad','09','Sobre las ecuaciones cuadráticas',`<p>Al plantear una altura aparece At² + Bt + C = 0. Factoriza cuando puedas o usa</p><p><span class="f fbox">t = [−B ± √(B² − 4AC)] / (2A)</span></p><ul><li>Una raíz <b>negativa</b> queda fuera del intervalo que empieza en t = 0.</li><li><b>Dos raíces positivas</b> pueden ser el paso por la misma altura al subir y al bajar.</li></ul>`)}
+  ${L('l-err','10','Errores que debes evitar',`<ul class="errlist">${[['"En la cima se detiene."','Solo v<sub>y</sub> = 0; v<sub>x</sub> sigue.'],['"La gravedad cambia de sentido al bajar."','a<sub>y</sub> = −g todo el vuelo.'],['"La rapidez horizontal decide cuánto tarda en caer."','Desde la misma altura y con v<sub>0y</sub> igual, tarda lo mismo.'],['"Altura máxima es lo que sube."','Distingue altura sobre el suelo y subida desde el punto de lanzamiento.'],['"Una parábola en un gráfico siempre es la trayectoria."','y(t) e y(x) tienen ejes y significados distintos.'],['"La raíz negativa hay que conservarla."','Verifica que esté en el intervalo físico.'],['"El simulador demuestra que el mundo es ideal."','Confirma el modelo simulado; la realidad tiene efectos omitidos.']].map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join('')}</ul>
+    <p class="small">Para comprobar con un simulador: calcula antes de observar, ejecuta, compara (|modelo − observado|) y explica. Prueba el <a href="https://phet.colorado.edu/es/simulations/projectile-motion" target="_blank" rel="noopener" style="color:var(--accent)">simulador PhET de Movimiento de un proyectil</a>.</p>`)}
+  ${L('l-res','11','Resumen: el mínimo de modelos',`<div class="tscroll"><table><thead><tr><th>Quieres…</th><th>Usa</th></tr></thead><tbody>
+    <tr><td>Componentes iniciales</td><td>v<sub>0x</sub> = v<sub>0</sub> cos θ, v<sub>0y</sub> = v<sub>0</sub> sin θ</td></tr><tr><td>Posición horizontal</td><td>x = x<sub>0</sub> + v<sub>0x</sub>t</td></tr><tr><td>Altura</td><td>y = y<sub>0</sub> + v<sub>0y</sub>t − ½gt²</td></tr><tr><td>Velocidad vertical</td><td>v<sub>y</sub> = v<sub>0y</sub> − gt</td></tr><tr><td>Rapidez</td><td>|v| = √(v<sub>x</sub>² + v<sub>y</sub>²)</td></tr><tr><td>Tiempo de la cima</td><td>Imponer v<sub>y</sub> = 0</td></tr><tr><td>Llegada a una altura</td><td>Imponer el valor de y</td></tr><tr><td>Alcance</td><td>Tiempo de impacto en el MRU horizontal</td></tr><tr><td>Blancos, paredes, encuentros</td><td>El mismo t en ambos ejes y revisar obstáculos</td></tr></tbody></table></div>
+    <div class="row"><button class="btn" id="toPractice">Practicar ahora</button><a class="btn ghost" href="#teoria" style="text-decoration:none">Ver la teoría de cada modelo</a></div>`)}
+  `;
+  v.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.jump).scrollIntoView({behavior:reduceMotion?'auto':'smooth'})}));
+  renderDeck(false);$('#deckShuffle').onclick=()=>renderDeck(true);
+  ['sV','sT','sH'].forEach(id=>$('#'+id).addEventListener('input',drawLab));
+  $('#toPractice').onclick=()=>{location.hash='practicar'};
+}
+function drawLab(){
+  if($('#v-aprender').hidden||!$('#labCv'))return;
+  const v0=+$('#sV').value,th=+$('#sT').value,h0=+$('#sH').value;$('#oV').textContent=v0+' m/s';$('#oT').textContent=th+'°';$('#oH').textContent=h0+' m';
+  const [vx,vy]=comps(v0,th);const tv=tGround(h0,vy)||0;const tc=Math.max(0,vy/g);const H=yAt(h0,vy,tc);
+  $('#rTc').textContent=vy>0?f(tc,3)+' s':'—';$('#rH').textContent=f(vy>0?H:h0)+' m';$('#rTv').textContent=f(tv,3)+' s';$('#rR').textContent=f(vx*tv)+' m';
+  const marks=[];if(vy>0)marks.push({t:tc,label:'cima'});
+  drawScene($('#labCv'),Object.assign({paths:[{h0,vx,vy}],marks},deco(h0>0?'edificio':'canon','pelota','cesped')),1);
+  const T=Math.max(tv,0.05);const fl=css('--flame'),acc=css('--accent');
+  drawMini($('#mXt'),t=>vx*t,T,{ticks:1});drawMini($('#mYt'),t=>yAt(h0,vy,t),T,{ticks:1});
+  drawMini($('#mYx'),u=>yAt(h0,vy,u),T,{color:fl,xl:'x',ticks:1});
+  drawMini($('#mVx'),()=>vx,T,{ticks:1});drawMini($('#mVy'),t=>vy-g*t,T,{color:fl,ticks:1});drawMini($('#mAy'),()=>-g,T,{ticks:1});
+}
+
+
+/* ---------- vista TEORÍA ---------- */
+const FB=t=>`<span class="f fbox">${t}</span>`;
+const DECIDE=[
+ {q:'¿Cuánto tarda en llegar al suelo?',a:'Modelo vertical con la condición <b>y(t) = 0</b>. Resuelve la cuadrática y quédate con la raíz positiva (la mayor, si hay dos).',m:'m3'},
+ {q:'¿Qué altura máxima alcanza?',a:'Condición <b>v<sub>y</sub> = 0</b> en v<sub>y</sub> = v<sub>0y</sub> − gt para hallar t<sub>cima</sub>; luego sustituye ese t en y(t). Si piden la altura sobre el suelo, y<sub>0</sub> va incluido.',m:'m3'},
+ {q:'¿Qué tan lejos llega?',a:'Primero el tiempo de impacto (y = 0) con el modelo vertical; después <b>x = v<sub>0x</sub>·t</b> con ese mismo t.',m:'m2'},
+ {q:'¿Dónde está en un instante t?',a:'Sustituye <b>el mismo t</b> en x(t) y en y(t).',m:'m5'},
+ {q:'¿Pasa por encima de una pared?',a:'<b>x(t) = L</b> da el instante (MRU). Con ese t calcula y(t) y compárala con la altura de la pared.',m:'m5'},
+ {q:'¿Con qué rapidez y en qué dirección va?',a:'v<sub>x</sub> = v<sub>0x</sub> y v<sub>y</sub> = v<sub>0y</sub> − gt; después <b>|v| = √(v<sub>x</sub>² + v<sub>y</sub>²)</b> y α = tan⁻¹(|v<sub>y</sub>|/v<sub>x</sub>). El signo de v<sub>y</sub> dice si sube o baja.',m:'m4'},
+ {q:'¿Cuándo pasa por cierta altura?',a:'<b>y(t) = Y</b>. Si salen dos raíces positivas, una es al subir y otra al bajar.',m:'m6'},
+ {q:'¿Qué rapidez necesito para llegar a un punto?',a:'Escribe x(t) e y(t) con v<sub>0</sub> desconocida. Despeja t del MRU y sustitúyelo en el modelo vertical: queda una ecuación solo con v<sub>0</sub>².',m:'m5'},
+ {q:'Me dan posiciones y quiero el lanzamiento',a:'Una ecuación por dato. El MRU da v<sub>0x</sub>; con dos ecuaciones verticales, réstalas para eliminar y<sub>0</sub>. Al final, Pitágoras y tan⁻¹ para v<sub>0</sub> y θ.',m:'m1'}
+];
+const MODELS=[
+ {id:'m1',chk:{q:'v<sub>0</sub> = 10 m/s y θ = 60°. ¿Cuánto vale v<sub>0x</sub>?',o:['5.00 m/s','8.66 m/s','10.00 m/s'],a:0,e:'v<sub>0x</sub> = 10·cos 60° = 5.00 m/s. El coseno va con la componente pegada al ángulo.'},b:1,kick:'Modelo 1 · Vectores',title:'Descomponer la velocidad',
+  f:[`v<sub>0x</sub> = v<sub>0</sub> cos θ`,`v<sub>0y</sub> = v<sub>0</sub> sin θ`,`v<sub>0</sub> = √(v<sub>0x</sub>² + v<sub>0y</sub>²)`,`θ = tan⁻¹(v<sub>0y</sub>/v<sub>0x</sub>)`],
+  what:'La velocidad inicial es un vector: tiene tamaño (la rapidez v<sub>0</sub>) y dirección (el ángulo θ). Cada eje tiene su propio modelo, así que primero hay que proyectar el vector sobre cada eje. Ese es el primer paso de casi todos los problemas.',
+  when:['Te dan rapidez y ángulo de lanzamiento.','Al revés: conoces las componentes y te piden rapidez y ángulo (por ejemplo, al reconstruir un lanzamiento).','El lanzamiento apunta hacia abajo: la componente vertical sale negativa.'],
+  how:['Dibuja el vector y marca θ desde la horizontal.','La componente "pegada" al ángulo usa coseno (v<sub>0x</sub>); la opuesta usa seno (v<sub>0y</sub>).','Pon el signo según el sentido: hacia arriba +, hacia abajo −.','Calculadora en grados. Conserva unos 4 decimales para los pasos siguientes.'],
+  extra:`<div class="vecbox"><canvas id="vecCv" aria-label="Vector velocidad y sus componentes"></canvas><div class="sliders">
+    <label for="vV"><span class="lt"><span>Rapidez v<sub>0</sub></span><output id="ovV"></output></span><input type="range" id="vV" min="2" max="30" step="0.5" value="18"></label>
+    <label for="vT"><span class="lt"><span>Ángulo θ</span><output id="ovT"></output></span><input type="range" id="vT" min="-60" max="85" step="1" value="30"></label>
+    <div class="readouts" style="grid-template-columns:1fr 1fr"><div><span>v<sub>0x</sub></span><b id="rVx"></b></div><div><span>v<sub>0y</sub></span><b id="rVy"></b></div></div></div></div>`,
+  ex:{t:'pelota a 18 m/s y 30° (ejemplo 2 de la guía)',q:'Se lanza una pelota desde el suelo a 18 m/s con un ángulo de 30°. ¿Cuáles son sus componentes?',steps:[['Horizontal',`v<sub>0x</sub> = 18 cos 30° ≈ ${B('15.59 m/s')}`],['Vertical',`v<sub>0y</sub> = 18 sin 30° = ${B('9.00 m/s')}`],['Comprobación',`√(15.59² + 9.00²) ≈ 18.00 m/s ✓`]]},
+  care:'Si el ángulo se mide desde la vertical, seno y coseno se intercambian. Y la rapidez no es v<sub>x</sub> + v<sub>y</sub>: es √(v<sub>x</sub>² + v<sub>y</sub>²).',gens:'comp,reconstruir'},
+ {id:'m2',chk:{q:'Con v<sub>0x</sub> = 12 m/s, ¿cuánto avanza en 2.5 s?',o:['30 m','4.8 m','24 m'],a:0,e:'x = 12 · 2.5 = 30 m. En horizontal no hay aceleración.'},b:2,kick:'Modelo 2 · Eje horizontal',title:'MRU: avanzar a velocidad constante',
+  f:[`x = x<sub>0</sub> + v<sub>0x</sub>t`,`v<sub>x</sub> = v<sub>0x</sub>`,`a<sub>x</sub> = 0`],
+  what:'En el modelo ideal ninguna fuerza actúa en horizontal, así que el proyectil avanza la misma distancia cada segundo. La gráfica x–t es una recta cuya pendiente es v<sub>0x</sub>.',
+  when:['Te preguntan el alcance o la posición horizontal.','Conoces la x de una pared, un blanco o un carrito y necesitas el instante en que llega: t = (L − x<sub>0</sub>)/v<sub>0x</sub>.','Comparas el avance horizontal de dos cuerpos (encuentros).'],
+  how:['Escribe x(t) con tus datos.','Si buscas x, necesitas un t que normalmente viene del eje vertical.','Si buscas t, despeja de x(t) = L.','Ese t sirve en el eje vertical: es el mismo reloj.'],
+  ex:{t:'¿cuándo llega a la pared? (ejemplo 7 de la guía)',q:'Una pelota sale con v<sub>0x</sub> ≈ 16.383 m/s. Hay una pared en x = 23.0 m. ¿En qué instante llega a la vertical de la pared?',steps:[['Despejar t del MRU',`23.0 = 16.383·t ⟹ t ≈ ${B('1.404 s')}`],['Siguiente paso','Con ese mismo t se calcula y(t) en el modelo vertical: la guía obtiene y ≈ 7.44 m, menor que los 8.00 m de la pared, así que choca.']]},
+  care:'v<sub>x</sub> no cambia nunca, ni en la cima ni al caer. Si te sale que cambia, estás mezclando los ejes.',gens:'pared,carritoMRU,horizontal'},
+ {id:'m3',chk:{q:'Desde el suelo con v<sub>0y</sub> = 19.62 m/s, ¿cuándo llega a la cima?',o:['1 s','2 s','4 s'],a:1,e:'0 = 19.62 − 9.81t ⟹ t = 2 s. (4 s es cuando vuelve al suelo.)'},b:3,kick:'Modelo 3 · Eje vertical',title:'Caída libre / MRUV: subir y bajar',
+  f:[`y = y<sub>0</sub> + v<sub>0y</sub>t − ½gt²`,`v<sub>y</sub> = v<sub>0y</sub> − gt`,`a<sub>y</sub> = −g`],
+  what:'Verticalmente, el proyectil se comporta igual que algo lanzado hacia arriba o soltado: la gravedad le quita 9.81 m/s de velocidad vertical cada segundo. Por eso sube cada vez más lento, en la cima su v<sub>y</sub> es cero y después baja cada vez más rápido.',
+  when:['Te preguntan una altura, el tiempo de vuelo o el de caída.','Necesitas la cima (v<sub>y</sub> = 0).','Quieres saber si en cierto instante sube (v<sub>y</sub> &gt; 0) o baja (v<sub>y</sub> &lt; 0).'],
+  how:['Identifica y<sub>0</sub> (¡no lo olvides si sale de una mesa, balcón o catapulta elevada!) y v<sub>0y</sub> con su signo.','Elige la ecuación según lo que te pidan: posición (y) o velocidad (v<sub>y</sub>).','Traduce la pregunta en una condición (modelo 5) y despeja t.','Con ese t calcula lo demás.'],
+  ex:{t:'la canica que sale de la mesa (ejemplo 1 de la guía)',q:'Una canica sale horizontalmente de una mesa de 1.25 m a 2.40 m/s. ¿Cuánto tarda en caer y con qué v<sub>y</sub> llega?',steps:[['Datos','y<sub>0</sub> = 1.25 m; sale horizontal, así que v<sub>0y</sub> = 0.'],['Llega al suelo: y = 0',`0 = 1.25 − 4.905t² ⟹ t = √(1.25/4.905) ≈ ${B('0.505 s')}`],['Velocidad vertical',`v<sub>y</sub> = 0 − 9.81(0.505) ≈ ${B('−4.95 m/s')} (negativa: baja)`]]},
+  care:'En las fórmulas g = 9.81 es positiva; el signo menos ya está escrito. Si pones −9.81 dentro de −½gt², te sale +4.905t² y todo falla. Y la gravedad no "se apaga" en la cima.',gens:'horizontal,cima,caida'},
+ {id:'m4',chk:{q:'v<sub>x</sub> = 3 m/s y v<sub>y</sub> = −4 m/s. ¿Cuál es la rapidez?',o:['7 m/s','1 m/s','5 m/s'],a:2,e:'√(3² + 4²) = 5 m/s. Nunca se suman las componentes directamente.'},b:4,kick:'Modelo 4 · Juntar los ejes',title:'La velocidad en cualquier instante',
+  f:[`v<sub>x</sub> = v<sub>0x</sub>`,`v<sub>y</sub> = v<sub>0y</sub> − gt`,`|v| = √(v<sub>x</sub>² + v<sub>y</sub>²)`,`α = tan⁻¹(|v<sub>y</sub>| / v<sub>x</sub>)`],
+  what:'Con los dos ejes juntos obtienes la velocidad completa en cualquier momento: cuánto (rapidez) y hacia dónde (ángulo con la horizontal).',
+  when:['Te piden la rapidez de impacto o en un instante dado.','Te piden el ángulo con que llega al suelo.','Necesitas decir si va subiendo o bajando.'],
+  how:['Calcula v<sub>x</sub> (es la inicial) y v<sub>y</sub> en el instante pedido.','Rapidez: Pitágoras.','Ángulo: tan⁻¹(|v<sub>y</sub>|/v<sub>x</sub>). Indica si apunta por encima (v<sub>y</sub> &gt; 0) o por debajo (v<sub>y</sub> &lt; 0) de la horizontal.'],
+  ex:{t:'¿hacia dónde va a los 1.50 s? (ejemplo 3 de la guía)',q:'Una pelota sale a 18 m/s y 40° desde 1.50 m. ¿Cómo es su velocidad a los 1.50 s?',steps:[['Componentes','v<sub>x</sub> = 18 cos 40° ≈ 13.79 m/s; v<sub>0y</sub> = 18 sin 40° ≈ 11.57 m/s'],['Vertical en t = 1.50 s','v<sub>y</sub> = 11.57 − 9.81(1.50) ≈ −3.14 m/s → <b>desciende</b>'],['Rapidez y ángulo',`|v| = √(13.79² + 3.14²) ≈ ${B('14.14 m/s')}; α = tan⁻¹(3.14/13.79) ≈ ${B('12.85°')} por debajo de la horizontal`]]},
+  care:'En la cima la rapidez no es cero: vale v<sub>x</sub>. Solo se anula la componente vertical.',gens:'instante,horizontal,balcon'},
+ {id:'m5',chk:{q:'¿Cómo sabes si pasa una pared en x = 20 m?',o:['v<sub>y</sub> = 0','x(t) = 20, luego y(t)','y = 0'],a:1,e:'El evento está en el eje x: de ahí sale t, y con ese t calculas la altura.'},b:5,kick:'Modelo 5 · El paso clave',title:'Traducir la pregunta en una condición',
+  f:[`cima: v<sub>y</sub> = 0`,`suelo: y = 0`,`altura Y: y = Y`,`pared o blanco: x = L`],
+  what:'Los modelos 2 y 3 dicen <i>cómo</i> se mueve el proyectil; la condición dice <i>qué momento</i> te interesa. Este paso es el que más confunde y el que más ayuda.',
+  when:['Siempre: cada pregunta de un problema esconde un evento.','Encuentros: deben coincidir x e y en el mismo instante, sin chocar antes con nada.','Lanzamientos con retraso: el reloj del proyectil empieza en τ, así que su tiempo es t − τ.'],
+  how:['Subraya el verbo del evento: llega, choca, pasa, alcanza el máximo…','Escríbelo como condición en símbolos.','Elige el eje donde está esa condición y despeja t.','Lleva ese t al otro eje si te falta algo.'],
+  extra:`<div class="tscroll"><table><thead><tr><th>Pregunta</th><th>Condición</th><th>Eje que da t</th></tr></thead><tbody>
+   <tr><td>¿Cuándo está más alto?</td><td>v<sub>y</sub> = 0</td><td>vertical</td></tr><tr><td>¿Cuándo toca el suelo?</td><td>y = 0</td><td>vertical</td></tr><tr><td>¿Cuándo está a Y metros?</td><td>y = Y</td><td>vertical</td></tr><tr><td>¿Cuándo llega a la pared?</td><td>x = L</td><td>horizontal</td></tr><tr><td>¿Dónde está a los t s?</td><td>el mismo t en x e y</td><td>dato</td></tr><tr><td>¿Se encuentra con otro cuerpo?</td><td>x<sub>1</sub> = x<sub>2</sub> y y<sub>1</sub> = y<sub>2</sub> a la vez</td><td>ambos</td></tr></tbody></table></div>`,
+  ex:{t:'rapidez para pasar por un blanco (ejemplo 9 de la guía)',q:'Desde el suelo y a 35°, ¿qué rapidez hace falta para pasar por el punto (16.0, 4.0) m?',steps:[['Condición horizontal',`16 = v<sub>0</sub> cos 35° · t ⟹ t = 16/(v<sub>0</sub> cos 35°)`],['Condición vertical en ese mismo t','4 = v<sub>0</sub> sin 35° · t − 4.905t²'],['Sustituir y despejar',`4 = 16 tan 35° − 4.905(16/(v<sub>0</sub> cos 35°))² ⟹ v<sub>0</sub> ≈ ${B('16.12 m/s')}, t ≈ ${B('1.212 s')}`]]},
+  care:'Una x y una y calculadas con tiempos distintos no describen una posición real.',gens:'pared,blanco,rapidezAlcance,carritoAcel'},
+ {id:'m6',chk:{q:'Al plantear y(t) = 30 m sale Δ &lt; 0. ¿Qué significa?',o:['Pasa dos veces','Nunca llega a 30 m','Llega justo en la cima'],a:1,e:'Sin raíces reales no hay instante en que esté a esa altura: no sube tanto.'},b:1,kick:'Herramienta matemática',title:'La ecuación cuadrática',
+  f:[`At² + Bt + C = 0`,`t = [−B ± √(B² − 4AC)] / (2A)`],
+  what:'Cuando pides que y(t) tome un valor aparece una ecuación de segundo grado en t. Sus raíces son los instantes en que el proyectil está a esa altura, y no todas tienen sentido físico.',
+  when:['Tiempo hasta el suelo desde una altura distinta de cero.','Instantes en que pasa por una altura dada.','Caer sobre una plataforma o un techo.'],
+  how:['Pasa todo a un lado: 4.905t² − v<sub>0y</sub>t + (Y − y<sub>0</sub>) = 0.','Identifica A, B y C con sus signos.','Calcula Δ = B² − 4AC.','Interpreta las raíces con la tabla.'],
+  extra:`<div class="tscroll"><table><thead><tr><th>Resultado</th><th>Significado físico</th></tr></thead><tbody>
+   <tr><td>Δ &lt; 0</td><td>Nunca llega a esa altura.</td></tr><tr><td>Δ = 0</td><td>La toca justo en la cima.</td></tr><tr><td>Una raíz negativa y una positiva</td><td>Solo vale la positiva (por ejemplo, del balcón al suelo).</td></tr><tr><td>Dos raíces positivas</td><td>Pasa dos veces: subiendo y bajando. Ambas valen si ocurren antes del impacto.</td></tr><tr><td>Una raíz es t = 0</td><td>Es el lanzamiento: factoriza en vez de usar la fórmula.</td></tr></tbody></table></div>`,
+  ex:{t:'dos pasos por 8 m (ejemplo 8 de la guía)',q:'Desde el suelo a 18 m/s y 55° (v<sub>0y</sub> ≈ 14.7447 m/s). ¿Cuándo está a 8.00 m?',steps:[['Ordenar','4.905t² − 14.7447t + 8 = 0 → A = 4.905, B = −14.7447, C = 8'],['Discriminante','Δ = 14.7447² − 4(4.905)(8) ≈ 60.44 &gt; 0'],['Raíces',`t = (14.7447 ± √60.44)/9.81 ⟹ ${B('t₁ ≈ 0.710 s')} (sube), ${B('t₂ ≈ 2.296 s')} (baja)`]]},
+  care:'Si salida y llegada están a la misma altura (C = 0), no hace falta la fórmula: t(v<sub>0y</sub> − 4.905t) = 0.',gens:'dosPasos,balcon,techo,abajo'},
+ {id:'m7',chk:{q:'Desde un balcón de 10 m, ¿la cima está a la mitad del tiempo hasta el suelo?',o:['Sí','No'],a:1,e:'Solo hay simetría si sale y llega a la misma altura. Usa v<sub>y</sub> = 0.'},b:2,kick:'Atajos',title:'Atajos útiles y cuándo valen',
+  f:[`horizontal: t = √(2h/g)`,`suelo a suelo: t<sub>v</sub> = 2v<sub>0y</sub>/g`],
+  what:'No son fórmulas nuevas: son consecuencias de los modelos 2 y 3 en casos particulares. Ahorran tiempo, pero solo valen en su caso.',
+  when:['Para comprobar rápido un resultado.','Cuando el problema cumple exactamente las condiciones del atajo.'],
+  how:['Revisa si el caso cumple la condición del atajo.','Si dudas, usa los modelos completos: siempre funcionan.'],
+  extra:`<div class="shortcuts">
+   <div><b>Lanzamiento horizontal.</b> v<sub>0y</sub> = 0 ⟹ t = √(2h/g). <b class="ok">Vale</b> si sale exactamente horizontal. <b class="no">No vale</b> si hay ángulo.</div>
+   <div><b>Suelo a suelo.</b> t<sub>vuelo</sub> = 2v<sub>0y</sub>/g, la cima está en t<sub>vuelo</sub>/2 y llega con v<sub>y</sub> = −v<sub>0y</sub>. <b class="ok">Vale</b> si sale y llega a la misma altura. <b class="no">No vale</b> desde un balcón o una catapulta elevada.</div>
+   <div><b>Ángulos complementarios.</b> θ y 90° − θ dan el mismo alcance; 45° da el máximo. <b class="ok">Vale</b> de suelo a suelo y sin aire. <b class="no">No vale</b> con alturas distintas.</div>
+   <div><b>La rapidez horizontal no cambia el tiempo de caída.</b> <b class="ok">Vale</b> si v<sub>0y</sub> y la altura son iguales.</div></div>`,
+  ex:{t:'comprobar con el atajo (problema 3 de la práctica)',q:'Desde el suelo a 18 m/s y 50°. ¿Tiempo de vuelo?',steps:[['Componente vertical','v<sub>0y</sub> = 18 sin 50° ≈ 13.789 m/s'],['Atajo (suelo a suelo)',`t<sub>v</sub> = 2(13.789)/9.81 ≈ ${B('2.811 s')}`],['Con el modelo completo','0 = 13.789t − 4.905t² ⟹ t = 13.789/4.905 ≈ 2.811 s ✓']]},
+  care:'Desde un balcón, ninguno de los atajos "suelo a suelo" sirve. Es el error más común en los problemas del bloque II.',gens:'complementarios,vuelo,caida'},
+ {id:'m8',chk:{q:'¿Cuál de estas gráficas es una recta horizontal?',o:['x–t','v<sub>x</sub>–t','y–t'],a:1,e:'v<sub>x</sub> no cambia, así que su gráfica frente al tiempo es horizontal.'},b:3,kick:'Representaciones',title:'Leer las gráficas como modelos',
+  f:[`pendiente de x(t) = v<sub>x</sub>`,`pendiente de y(t) = v<sub>y</sub>`,`pendiente de v<sub>y</sub>(t) = −g`],
+  what:'Cada ecuación tiene su gráfica. Saber su forma te permite detectar errores y responder preguntas sin calcular.',
+  when:['Te piden reconocer o dibujar una gráfica.','Quieres comprobar si un resultado tiene sentido.'],
+  how:['Mira qué hay en cada eje: ¿el tiempo está en alguno?','Asocia la forma con el modelo (tabla).','La pendiente es la siguiente magnitud; el área con signo bajo una v–t es un desplazamiento.'],
+  extra:`<div class="tscroll"><table><thead><tr><th>Gráfica</th><th>Forma</th><th>Por qué</th></tr></thead><tbody>
+   <tr><td>x–t</td><td>Recta creciente</td><td>MRU: avanza igual cada segundo.</td></tr><tr><td>y–t</td><td>Parábola hacia abajo</td><td>Término −½gt².</td></tr><tr><td>y–x</td><td>Parábola (la trayectoria)</td><td>No tiene tiempo en los ejes: es la forma en el espacio.</td></tr><tr><td>v<sub>x</sub>–t</td><td>Horizontal</td><td>v<sub>x</sub> constante.</td></tr><tr><td>v<sub>y</sub>–t</td><td>Recta de pendiente −9.81</td><td>Cruza el cero en la cima.</td></tr><tr><td>a<sub>y</sub>–t</td><td>Horizontal en −9.81</td><td>La gravedad no cambia.</td></tr></tbody></table></div>
+   <a class="btn ghost" href="#aprender" style="text-decoration:none;align-self:flex-start" data-golab="1">Abrir el laboratorio de gráficas</a>`,
+  ex:{t:'leer la cima en v<sub>y</sub>–t (sección 4 de la guía)',q:'La recta v<sub>y</sub>(t) = 19.62 − 9.81t cruza el eje del tiempo. ¿Qué significa?',steps:[['Corte con cero','0 = 19.62 − 9.81t ⟹ t = 2 s'],['Interpretación','En t = 2 s la velocidad vertical es cero: es la cima. Antes v<sub>y</sub> &gt; 0 (sube) y después v<sub>y</sub> &lt; 0 (baja).']]},
+  care:'Que dos gráficas sean parábolas no significa que digan lo mismo: y–t e y–x tienen ejes distintos.',gens:''},
+ {id:'m9',chk:{q:'Modelo: 40.0 m. Medido: 38.0 m. ¿Diferencia relativa respecto del modelo?',o:['2 %','5 %','20 %'],a:1,e:'|40 − 38| / 40 × 100% = 5 %.'},b:4,kick:'Modelo vs. realidad',title:'Límites del modelo y cómo comprobar',
+  f:[`diferencia = |modelo − observado|`,`relativa = diferencia / referencia × 100%`],
+  what:'Todo el modelo ideal descansa en idealizaciones: proyectil puntual, gravedad uniforme, sin aire. Funcionan bien con objetos pesados, compactos y lentos. Con una pelota de playa, una pluma o un balón con mucho efecto, la realidad se aleja de la predicción.',
+  when:['Comparas tu predicción con un simulador (como PhET) o con una medición de la catapulta.','Tienes que explicar por qué los resultados no coinciden exactamente.'],
+  how:['Calcula antes de observar: escribe tu predicción con unidades.','Ejecuta o mide, y registra lo que realmente puedes leer.','Compara: diferencia absoluta y, si sirve, relativa (di cuál es la referencia).','Explica: redondeo y lectura dan diferencias pequeñas; diferencias grandes indican un error de datos, unidades o del modelo.'],
+  ex:{t:'la catapulta real',q:'El modelo predice un alcance de 6.78 m y en el patio se mide 6.50 m. ¿Qué tan lejos está la predicción?',steps:[['Diferencia absoluta',`|6.78 − 6.50| = ${B('0.28 m')}`],['Relativa (referencia: el modelo)',`0.28/6.78 × 100% ≈ ${B('4.1 %')}`],['Interpretación','Es una diferencia moderada: puede venir del aire, de que la rapidez de salida no sea exactamente la supuesta o de la lectura de la cinta métrica.']]},
+  care:'Un simulador confirma el modelo que tiene programado; no demuestra que el mundo real sea ideal. Si la referencia es cero, no calcules un porcentaje.',gens:''}
+];
+function renderTeoria(){
+  const v=$('#v-teoria');
+  const card=m=>`<article class="card model b${m.b}" id="${m.id}">
+    <div class="mhead"><span class="mnum">${m.id.slice(1)}</span><div><div class="eyebrow">${m.kick}</div><h2>${m.title}</h2></div></div>
+    <div class="mform">${m.f.map(FB).join('')}</div>
+    <p>${m.what}</p>
+    ${m.chk?`<div class="qcheck"><div class="qq">Comprueba: ${m.chk.q}</div><div class="qo">${m.chk.o.map((o,i)=>`<button type="button" data-qi="${i}">${o}</button>`).join('')}</div><div class="qr" aria-live="polite"></div></div>`:''}
+    <button type="button" class="mtoggle" aria-expanded="false">Ver cómo se usa <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="mmore" hidden>
+    <div class="mgrid"><div><h3>Úsalo cuando…</h3><ul>${m.when.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>Cómo usarlo</h3><ol>${m.how.map(x=>`<li>${x}</li>`).join('')}</ol></div></div>
+    ${m.extra||''}
+    <details class="mex"><summary>Ejemplo resuelto: ${m.ex.t}</summary><p>${m.ex.q}</p>${m.ex.steps.map(([t,b])=>`<div class="sstep"><h4 style="color:var(--bc)">${t}</h4>${eq(b)}</div>`).join('')}</details>
+    <div class="callout warn"><b>Cuidado:</b> ${m.care}</div>
+    </div>
+    ${m.gens?`<button class="btn mbtn" data-gens="${m.gens}">Practicar este modelo</button>`:''}
+  </article>`;
+  v.innerHTML=`<div><div class="eyebrow">Teoría</div><h1 style="font-size:28px;margin-top:4px">Los modelos y cómo usarlos</h1><p class="muted" style="margin-top:6px;max-width:65ch">Con pocos modelos resuelves todos los problemas de tiro parabólico. Aquí está qué dice cada uno, cuándo usarlo y un ejemplo resuelto de la guía.</p></div>
+   <div class="card b2" style="display:grid;gap:12px"><h2 style="font-size:20px">¿Qué modelo uso?</h2><p class="small muted">Elige lo que te pregunta el problema.</p>
+    <div class="decide">${DECIDE.map((d,i)=>`<button type="button" aria-pressed="false" data-d="${i}">${d.q}</button>`).join('')}</div><div id="dAns" hidden></div></div>
+   <nav class="toc" aria-label="Modelos">${MODELS.map(m=>`<a href="#${m.id}" data-jump="${m.id}">${m.id.slice(1)}. ${m.title}</a>`).join('')}</nav>
+   ${MODELS.map(card).join('')}`;
+  v.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{v.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');
+    const d=DECIDE[+b.dataset.d],m=MODELS.find(x=>x.id===d.m);const box=$('#dAns');box.hidden=false;box.className='dans';
+    box.innerHTML=`<div>${d.a}</div><a href="#${m.id}" data-jump="${m.id}">Ver el modelo ${m.id.slice(1)}: ${m.title} →</a>`;bindJumps(box)});
+  bindJumps(v);
+  v.querySelectorAll('.model').forEach(card=>{const m=MODELS.find(x=>x.id===card.id);
+    card.querySelector('.mtoggle').onclick=()=>toggleModel(card);
+    card.querySelectorAll('[data-qi]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.qi===m.chk.a;card.querySelectorAll('[data-qi]').forEach(x=>{x.disabled=true;if(+x.dataset.qi===m.chk.a)x.classList.add('ok')});
+      if(ok)celebrate(b,30);else{b.classList.add('no','shake')}card.querySelector('.qr').innerHTML=(ok?'<b style="color:var(--good)">¡Bien!</b> ':'<b style="color:var(--bad)">Casi.</b> ')+m.chk.e})});
+  v.querySelectorAll('[data-gens]').forEach(b=>b.onclick=()=>startSession('practice',{block:'g:'+b.dataset.gens}));
+  v.querySelectorAll('[data-golab]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();location.hash='aprender';setTimeout(()=>document.getElementById('l-lab').scrollIntoView(),60)}));
+  ['vV','vT'].forEach(id=>$('#'+id).addEventListener('input',drawVec));
+}
+const CARDS=[['Condición de la cima','v<sub>y</sub> = 0'],['Condición para tocar el suelo','y = 0'],['v<sub>0x</sub> = ?','v<sub>0</sub> cos θ'],['v<sub>0y</sub> = ?','v<sub>0</sub> sin θ'],['Modelo del eje x','x = x<sub>0</sub> + v<sub>0x</sub>t'],['Modelo del eje y','y = y<sub>0</sub> + v<sub>0y</sub>t − ½gt²'],['v<sub>y</sub>(t) = ?','v<sub>0y</sub> − gt'],['Rapidez a partir de componentes','√(v<sub>x</sub>² + v<sub>y</sub>²)'],['¿Cambia v<sub>x</sub> en el vuelo?','No: es constante'],['Aceleración en la cima','−9.81 m/s² (¡no es cero!)'],['Raíz de tiempo negativa','Se descarta'],['Dos raíces positivas','Sube y baja por esa altura'],['Caída desde h, saliendo horizontal','t = √(2h/g)'],['Pendiente de v<sub>y</sub>–t','−g = −9.81 m/s²']];
+function renderDeck(shuffle){const d=$('#deck');if(!d)return;let order=CARDS.map((_,i)=>i);if(shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  d.innerHTML=order.map((i,k)=>`<button type="button" class="flip b${k%5+1}" aria-pressed="false"><span class="in"><span class="ff"><span>${CARDS[i][0]}</span><small>toca para ver</small></span><span class="fk"><span>${CARDS[i][1]}</span></span></span></button>`).join('');
+  d.querySelectorAll('.flip').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true'));d.scrollLeft=0}
+function confetti(x,y,n=70){if(reduceMotion)return;const cv=document.createElement('canvas');cv.className='confetti';document.body.appendChild(cv);const {c,w,h}=setupCanvas(cv);
+  const cols=['--c1','--c2','--c3','--c4','--c5','--flame'].map(css);const P=[];for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,sp=4+Math.random()*7;P.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,s:4+Math.random()*5,c:cols[i%cols.length]})}
+  const st=performance.now();const fr=now=>{const t=now-st;c.clearRect(0,0,w,h);P.forEach(p=>{p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=Math.max(0,1-t/1400);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});if(t<1400)requestAnimationFrame(fr);else cv.remove()};requestAnimationFrame(fr)}
+function celebrate(el,n){const r=el.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;confetti(x,y,n||70)}
+function bindJumps(root){root.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t.classList.contains('model'))toggleModel(t,true);t.scrollIntoView({behavior:reduceMotion?'auto':'smooth'})}))}
+function toggleModel(card,force){const more=card.querySelector('.mmore'),bt=card.querySelector('.mtoggle');const open=force!=null?force:more.hidden;more.hidden=!open;bt.setAttribute('aria-expanded',open);bt.firstChild.textContent=open?'Ocultar ':'Ver cómo se usa ';if(open&&card.id==='m1')drawVec()}
+function drawVec(){
+  const cv=$('#vecCv');if(!cv||$('#v-teoria').hidden||!cv.clientWidth)return;
+  const v0=+$('#vV').value,th=+$('#vT').value;$('#ovV').textContent=v0+' m/s';$('#ovT').textContent=th+'°';
+  const [vx,vy]=comps(v0,th);$('#rVx').textContent=f(vx)+' m/s';$('#rVy').textContent=f(vy)+' m/s';
+  const {c,w,h}=setupCanvas(cv);const ink=css('--ink'),mut=css('--muted'),c1=css('--c1'),c4=css('--c4'),fl=css('--flame');
+  const ox=40,oy=h/2+ (th<0?-40:40),sc=Math.min((w-80)/30,(h/2-10)/30);
+  c.clearRect(0,0,w,h);c.strokeStyle=mut;c.lineWidth=1;c.beginPath();c.moveTo(10,oy);c.lineTo(w-10,oy);c.moveTo(ox,8);c.lineTo(ox,h-8);c.stroke();
+  c.fillStyle=mut;c.font='12px '+css('--f-mono');c.fillText('+x',w-26,oy-6);c.fillText('+y',ox+6,16);
+  const ex=ox+vx*sc,ey=oy-vy*sc;
+  const arrow=(x1,y1,x2,y2,col,wd,dash)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=wd;c.setLineDash(dash||[]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);const a=Math.atan2(y2-y1,x2-x1);if(Math.hypot(x2-x1,y2-y1)>6){c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-9*Math.cos(a-0.4),y2-9*Math.sin(a-0.4));c.lineTo(x2-9*Math.cos(a+0.4),y2-9*Math.sin(a+0.4));c.closePath();c.fill()}};
+  c.strokeStyle=mut;c.setLineDash([4,4]);c.lineWidth=1;c.beginPath();c.moveTo(ex,oy);c.lineTo(ex,ey);c.moveTo(ox,ey);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);
+  arrow(ox,oy,ex,oy,c1,3);arrow(ex,oy,ex,ey,c4,3);arrow(ox,oy,ex,ey,fl,4);
+  c.strokeStyle=ink;c.lineWidth=1.5;c.beginPath();c.arc(ox,oy,30,0,-rad(th),th>0);c.stroke();
+  c.font='italic 15px "Times New Roman",serif';c.fillStyle=ink;c.fillText('θ',ox+34,oy-(th>=0?6:-16));
+  c.font='bold 13px '+css('--f-body');c.fillStyle=c1;c.fillText('v₀ₓ',ox+vx*sc/2-10,oy+(th>=0?18:-8));c.fillStyle=c4;c.fillText('v₀ᵧ',ex+6,oy-vy*sc/2);c.fillStyle=fl;c.fillText('v₀',ox+vx*sc/2-22,oy-vy*sc/2-8);
+}
+
+/* ---------- vista PRACTICAR ---------- */
+function renderPracticar(){
+  const v=$('#v-practicar');
+  const bl=[1,2,3,4].map(b=>{const g2=GENS.filter(x=>x.block===b);return`<button class="blockcard b${b}" data-block="${b}"><span class="roman">Bloque ${['','I','II','III','IV'][b]}</span><h3>${BLOCKS[b]}</h3><span class="small muted">${g2.map(x=>x.name).join(' · ')}</span></button>`}).join('');
+  const weak=Object.entries(ST.stats).filter(([k,s])=>GEN(k)&&s.a>s.c).length;
+  v.innerHTML=`<div><div class="eyebrow">Práctica libre</div><h1 style="font-size:28px;margin-top:4px">Problemas sin límite</h1><p class="muted" style="margin-top:6px">Cada problema se genera con datos nuevos: nunca se acaban.</p></div>
+  <div class="blocks">${bl}
+    <button class="blockcard b5" data-block="c"><span class="roman">Conceptos</span><h3>Preguntas rápidas y gráficas</h3><span class="small muted">${MCQ.length} preguntas de concepto + reconocer gráficas</span></button>
+    <button class="blockcard" data-block="e" style="--bc:var(--flame);--bcs:var(--flame-soft)"><span class="roman">Repaso</span><h3>Mis errores</h3><span class="small muted">Te saca más de los tipos de problema donde fallaste.</span><span class="acc">${weak?weak+' tipos por reforzar':'Nada pendiente todavía'}</span></button>
+  </div>
+  <div class="card b3"><div class="eyebrow">Práctica de clase</div><h2 style="font-size:20px;margin:4px 0 12px">Los 12 problemas de la hoja</h2><div class="plist">${PRACTICA.map((p,i)=>`<button data-prac="${i}" class="b${GEN(p.id).block} ${ST.practica[p.n]?'solved':''}"><b>${p.n}${ST.practica[p.n]?' ✓':''}</b>${p.t}</button>`).join('')}</div></div>
+  <footer class="credit">Basado en la guía y la práctica de Movimiento parabólico de Física 10.º. g = 9.81 m/s², sin rozamiento del aire.</footer>`;
+  v.querySelectorAll('[data-block]').forEach(b=>b.onclick=()=>startSession('practice',{block:b.dataset.block}));
+  v.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>startSession('practica',{i:+b.dataset.prac}));
+}
+
+function renderAll(){renderPracticar()}
+
+/* ================= Reproductor de sesiones ================= */
+let SES=null;
+function makeProblem(id,seed,params){rnd=mulberry32(seed);try{return GEN(id).make(params?JSON.parse(JSON.stringify(params)):undefined)}finally{rnd=Math.random}}
+function nextPracticeItem(block){
+  if(block==='c')return Math.random()<0.65?{kind:'mcq',i:Math.floor(Math.random()*MCQ.length)}:{kind:'graph',which:pick(Object.keys(GRAPHS)),seed:Math.floor(Math.random()*1e9)};
+  let pool;
+  if(block==='e'){const w=Object.entries(ST.stats).filter(([k,s])=>GEN(k)&&s.a>s.c);if(!w.length)return null;
+    let tot=0;const ws=w.map(([k,s])=>{const x=(s.a-s.c+1)/(s.a+1);tot+=x;return[k,x]});let r=Math.random()*tot;for(const [k,x] of ws){r-=x;if(r<=0)return{kind:'prob',id:k,seed:Math.floor(Math.random()*1e9)}}return{kind:'prob',id:ws[0][0],seed:1}}
+  pool=String(block).startsWith('g:')?GENS.filter(x=>block.slice(2).split(',').includes(x.id)):GENS.filter(x=>x.block===+block);
+  return{kind:'prob',id:pick(pool).id,seed:Math.floor(Math.random()*1e9)};
+}
+function startSession(mode,opt={}){
+  if(mode==='practica'){const p=PRACTICA[opt.i];SES={mode,items:[{kind:'prob',id:p.id,seed:p.n,params:p.p,prac:p}],i:0}}
+  else{const it=nextPracticeItem(opt.block);if(!it){toastPlayer('Todavía no tienes errores registrados. ¡Bien! Prueba otro bloque.');return}SES={mode,block:opt.block,items:[it],i:0,count:0}}
+  $('#player').hidden=false;document.body.style.overflow='hidden';document.body.classList.add('playing');$('#toolFab').hidden=!$('#tools').hidden;renderItem();
+}
+function toastPlayer(msg){const v=$('#v-practicar');const n0=el('div',{class:'notice'},msg);v.prepend(n0);setTimeout(()=>n0.remove(),4000)}
+function closeSession(){document.body.classList.remove('playing');$('#player').hidden=true;$('#toolFab').hidden=true;$('#tools').hidden=true;document.body.classList.remove('tools-open');document.body.style.overflow='';SES=null;renderAll()}
+function playerShell(){
+  const pl=$('#player');let prog;
+  prog=SES.mode==='practica'?0:Math.min(100,(SES.count%10)*10);
+  pl.innerHTML=`<div class="phead"><div class="wrap"><button class="xbtn" id="pClose" aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="ptrack"><span style="width:${prog}%"></span></div></div></div><div class="wrap pbody" id="pBody"></div>`;
+  $('#pClose').onclick=closeSession;pl.scrollTop=0;return $('#pBody');
+}
+function renderItem(){
+  const body=playerShell();const it=SES.items[SES.i];
+  if(it.kind==='prob')renderProb(body,it);else if(it.kind==='mcq')renderMcq(body,it);else renderGraph(body,it);
+}
+function finishItem(res){
+  const it=SES.items[SES.i];stat(it.kind==='prob'?it.id:it.kind,res.ok);
+  if(SES.mode==='practica'&&res.ok)ST.practica[it.prac.n]=true;
+  if(SES.mode==='practice')SES.count++;
+  save();
+}
+function nextItem(){
+  if(SES.mode==='practica'){closeSession();location.hash='practicar';return}
+  const it=nextPracticeItem(SES.block);if(!it){closeSession();return}SES.items.push(it);SES.i++;renderItem();
+}
+function footer(body,extra=''){
+  const ft=el('div',{class:'pfoot'});
+  const nextLabel=SES.mode==='practica'?'Volver a la lista':'Siguiente problema';
+  ft.innerHTML=extra+`<button class="btn" id="pNext">${nextLabel}</button>`+(SES.mode==='practice'?`<button class="btn ghost" id="pEnd">Terminar</button>`:'');
+  body.appendChild(ft);$('#pNext').onclick=nextItem;if($('#pEnd'))$('#pEnd').onclick=closeSession;$('#pNext').focus({preventScroll:true});
+}
+
+/* --- problema --- */
+function renderProb(body,it){
+  const gn=GEN(it.id);const pr=makeProblem(it.id,it.seed,it.params);
+  const state={attempts:0,hints:0,done:false};lastField=null;loadNote('notas:'+it.id+':'+it.seed);
+  const blockTag=`<span class="chip">Bloque ${['','I','II','III','IV'][gn.block]}</span><span class="chip alt">${gn.name}</span>`;
+  body.className='wrap pbody b'+gn.block;body.innerHTML=`<div class="qtag">${blockTag}${it.prac?`<span class="chip">Práctica · problema ${it.prac.n}</span>`:''}</div>
+   <p class="stmt">${pr.text}</p><ol class="asks">${pr.ask.map(a=>`<li>${a}</li>`).join('')}</ol>
+   <canvas class="scene" id="pCv" aria-label="Esquema del problema"></canvas>
+   <form class="fields" id="pForm" novalidate></form>
+   <div class="hintbox" id="pHints"></div><div id="pFb"></div>
+   <div class="pfoot" id="pAct"><button class="btn ghost" type="button" id="pHint">Pedir una pista</button><button class="btn" type="submit" form="pForm" id="pCheck">Comprobar</button></div>
+   <div id="pSol"></div>`;
+  drawScene($('#pCv'),pr.scene,null);
+  redrawScene=()=>{const cv=$('#pCv');if(cv)drawScene(cv,pr.scene,state.done?1:null)};
+  const form=$('#pForm');
+  pr.fields.forEach((fd,j)=>{const fid=`f-${it.id}-${fd.k}`;
+    if(fd.type==='choice'){const d=el('div',{class:'field choice','data-k':fd.k});d.innerHTML=`<label>${fd.label}</label><div class="opts">${fd.options.map((o,oi)=>`<button type="button" class="opt" aria-pressed="false" data-oi="${oi}">${o}</button>`).join('')}</div><div class="fb"></div>`;
+      d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;d.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');d.dataset.v=b.dataset.oi});form.appendChild(d)}
+    else{const d=el('div',{class:'field','data-k':fd.k});d.innerHTML=`<label for="${fid}">${fd.label}</label><input id="${fid}" data-dec="${fd.dec}" inputmode="decimal" autocomplete="off" placeholder="${fd.dec===3?'0.000':'0.00'}"><span class="unit">${fd.unit}</span><div class="fb" hidden></div>`;form.appendChild(d)}});
+  const showHint=()=>{const hb=$('#pHints');
+    if(state.hints<pr.hints.length){hb.appendChild(el('div',{class:'hint'},`<b>Pista ${state.hints+1}.</b> ${pr.hints[state.hints]}`));state.hints++;$('#pHint').textContent=state.hints<pr.hints.length?'Otra pista':'Ver la solución'}
+    else{reveal(true)}};
+  $('#pHint').onclick=showHint;
+  const grade=()=>{let all=true;
+    pr.fields.forEach(fd=>{const d=form.querySelector(`[data-k="${fd.k}"]`);const fb=d.querySelector('.fb');let ok,msg='';
+      if(fd.type==='choice'){ok=d.dataset.v!=null&&+d.dataset.v===fd.ans;if(d.dataset.v==null)msg='Elige una opción.'}
+      else{const r=checkNum(parseNum(d.querySelector('input').value),fd.ans,fd.dec);ok=r.ok;msg=r.msg||(r.ok&&!r.exact?`Aceptado (por redondeo); valor del modelo: ${f(fd.ans,fd.dec)}.`:'')}
+      d.classList.toggle('ok',ok);d.classList.toggle('no',!ok);if(!ok){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}fb.hidden=!msg;fb.textContent=msg;if(!ok)all=false});
+    return all};
+  const reveal=(byHint)=>{state.done=true;
+    pr.fields.forEach(fd=>{const d=form.querySelector(`[data-k="${fd.k}"]`);const fb=d.querySelector('.fb');if(!d.classList.contains('ok')){d.classList.add('no');fb.hidden=false;fb.innerHTML=`Respuesta: <b>${fd.type==='choice'?fd.options[fd.ans]:f(fd.ans,fd.dec)+' '+fd.unit}</b>`}
+      const inp=d.querySelector('input');if(inp)inp.readOnly=true});
+    $('#pFb').innerHTML=`<div class="feedback no">${byHint?'Aquí tienes la solución completa. Léela paso a paso y vuelve a intentarlo con otro problema.':'Esta vez no salió. Revisa la solución paso a paso.'}</div>`;
+    showSolution(true);finishItem({ok:false});};
+  const showSolution=(open)=>{$('#pAct').remove();
+    const sol=$('#pSol');sol.innerHTML=`<details class="solution" ${open?'open':''}><summary><h3 style="display:inline">Solución paso a paso</h3></summary>${pr.steps.map((s,i)=>`<div class="sstep"><h4>${i+1}. ${s.t}</h4>${s.b}</div>`).join('')}</details>`;
+    footer(body,`<button class="btn ghost" id="pSim">Ver simulación</button>`);
+    $('#pSim').onclick=()=>{const cv=$('#pCv');cv.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'});animateScene(cv,pr.scene)};
+    animateScene($('#pCv'),pr.scene)};
+  form.addEventListener('submit',e=>{e.preventDefault();if(state.done)return;state.attempts++;
+    if(grade()){state.done=true;
+      form.querySelectorAll('input').forEach(i=>i.readOnly=true);
+      $('#pFb').innerHTML=`<div class="feedback ok">${state.hints||state.attempts>1?'¡Correcto!':'¡Excelente, a la primera!'}</div>`;celebrate($('#pFb'));
+      showSolution(false);finishItem({ok:true})}
+    else if(state.attempts<2){$('#pFb').innerHTML=`<div class="feedback no">Algunas respuestas no coinciden (en rojo). Tienes un intento más; si quieres, pide una pista.</div>`}
+    else reveal(false)});
+}
+
+/* --- concepto --- */
+function renderMcq(body,it){
+  const q=MCQ[it.i];loadNote('notas:general');
+  body.className='wrap pbody b5';body.innerHTML=`<div class="qtag"><span class="chip">Concepto</span></div><h2 style="font-size:22px">${q.q}</h2><div class="mcq" id="mOpts">${q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><div id="mFb"></div>`;
+  body.querySelectorAll('#mOpts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const ok=i===q.a;
+    body.querySelectorAll('#mOpts button').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add('ok')});if(ok)celebrate(b);else b.classList.add('no','shake');
+    $('#mFb').innerHTML=`<div class="feedback ${ok?'ok':'no'}">${ok?'¡Correcto!':'No exactamente.'}</div><p style="margin-top:10px">${q.e}</p>`;
+    finishItem({ok});footer(body)});
+}
+function renderGraph(body,it){
+  const r=mulberry32(it.seed);const G0=GRAPHS[it.which];
+  const others=Object.keys(SHAPES).filter(s=>s!==G0.shape);for(let i=others.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[others[i],others[j]]=[others[j],others[i]]}
+  const opts=[G0.shape,...others.slice(0,3)];for(let i=3;i>0;i--){const j=Math.floor(r()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  body.className='wrap pbody b2';body.innerHTML=`<div class="qtag"><span class="chip">Gráficas</span></div><h2 style="font-size:22px">Un proyectil se lanza desde el suelo hacia arriba y en diagonal. ¿Cuál es su gráfica ${G0.name}?</h2>
+   <div class="gopts" id="gOpts">${opts.map((s,i)=>`<button type="button" data-s="${s}" aria-label="Opción ${'ABCD'[i]}"><b>${'ABCD'[i]}</b><canvas></canvas></button>`).join('')}</div><div id="gFb"></div>`;
+  body.querySelectorAll('#gOpts button').forEach(b=>drawMini(b.querySelector('canvas'),SHAPES[b.dataset.s],4));
+  body.querySelectorAll('#gOpts button').forEach(b=>b.onclick=()=>{const ok=b.dataset.s===G0.shape;
+    body.querySelectorAll('#gOpts button').forEach(x=>{x.disabled=true;if(x.dataset.s===G0.shape)x.classList.add('ok')});if(ok)celebrate(b);else b.classList.add('no','shake');
+    $('#gFb').innerHTML=`<div class="feedback ${ok?'ok':'no'}">${ok?'¡Correcto!':'No es esa.'}</div><p style="margin-top:10px">${G0.e}</p>`;
+    finishItem({ok});footer(body)});
+}
+
+/* ================= Calculadora y planteamiento ================= */
+const CALC={vars:{},hist:[],last:null};let lastField=null;let noteKey='notas:general';
+const FN={sin:x=>Math.sin(rad(x)),cos:x=>Math.cos(rad(x)),tan:x=>Math.tan(rad(x)),asin:x=>deg(Math.asin(x)),acos:x=>deg(Math.acos(x)),atan:x=>deg(Math.atan(x)),sqrt:Math.sqrt,ln:Math.log,log:Math.log10,abs:Math.abs};
+function calcEval(src){
+  const s=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').replace(/√/g,'sqrt').replace(/π/g,'pi').replace(/·/g,'*').replace(/,/g,'.').replace(/sin⁻¹/g,'asin').replace(/cos⁻¹/g,'acos').replace(/tan⁻¹/g,'atan');
+  let i=0;const peek=()=>{while(s[i]===' ')i++;return s[i]};
+  const expr=()=>{let v=term();for(;;){const c=peek();if(c==='+'){i++;v+=term()}else if(c==='-'){i++;v-=term()}else return v}};
+  const term=()=>{let v=factor();for(;;){const c=peek();if(c==='*'){i++;v*=factor()}else if(c==='/'){i++;v/=factor()}else if(c&&/[0-9.A-Za-z_(]/.test(c))v*=factor();else return v}};
+  const factor=()=>{const c=peek();if(c==='-'){i++;return -factor()}if(c==='+'){i++;return factor()}return power()};
+  const power=()=>{const b=atom();if(peek()==='^'){i++;return Math.pow(b,factor())}return b};
+  const atom=()=>{const c=peek();
+    if(c==='('){i++;const v=expr();if(peek()!==')')throw Error('Falta cerrar un paréntesis.');i++;return v}
+    let m=/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i));if(m){i+=m[0].length;return parseFloat(m[0])}
+    m=/^[A-Za-z_][A-Za-z_0-9]*/.exec(s.slice(i));
+    if(m){let id=m[0];
+      if(!(id in CALC.vars)&&!FN[id]&&!['pi','g','ans'].includes(id)){const fn=Object.keys(FN).sort((a,b)=>b.length-a.length).find(k=>id.startsWith(k));if(fn)id=fn}
+      i+=id.length;
+      if(FN[id])return FN[id](peek()==='('?atom():power());
+      if(id in CALC.vars)return CALC.vars[id];
+      if(id==='pi')return Math.PI;if(id==='g')return 9.81;
+      if(id==='ans'){if(CALC.last==null)throw Error('Todavía no hay un resultado anterior (ans).');return CALC.last}
+      throw Error(`No conozco "${id}". Defínelo antes, por ejemplo ${id} = 12.5`)}
+    throw Error(c?`No entiendo "${c}".`:'La expresión está incompleta.')};
+  let name=null;const am=/^\s*([A-Za-z_][A-Za-z_0-9]*)\s*=/.exec(s);
+  if(am){if(FN[am[1]]||['pi','g','ans'].includes(am[1]))throw Error(`"${am[1]}" es un nombre reservado.`);name=am[1];i=am[0].length}
+  const v=expr();if(peek()!==undefined)throw Error(`Revisa la expresión cerca de "${s.slice(i)}".`);
+  if(!isFinite(v))throw Error('El resultado no es un número real (¿raíz de un negativo o división entre cero?).');
+  return{v,name};
+}
+const fmtCalc=v=>Math.abs(v)<1e-12?'0':String(+v.toPrecision(10));
+function esc(t){return t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderCalc(err){
+  const h=$('#cHist');
+  if(CALC.hist.length)h.innerHTML=CALC.hist.map((r,k)=>`<button type="button" class="hrow" data-k="${k}"><span class="hx">${esc(r.e)}</span><b>= ${fmtCalc(r.v)}</b></button>`).join('');
+  if(err)h.insertAdjacentHTML('beforeend',`<p class="cerr">${esc(err)}</p>`);
+  h.querySelectorAll('.hrow').forEach(b=>b.onclick=()=>useResult(CALC.hist[+b.dataset.k].v));
+  const vs=Object.entries(CALC.vars);$('#cVars').innerHTML=vs.length?vs.map(([k,v])=>`<span>${esc(k)} = ${fmtCalc(v)}</span>`).join('')+`<button type="button" class="xbtn small" id="cClr">Borrar variables</button>`:'';
+  if($('#cClr'))$('#cClr').onclick=()=>{CALC.vars={};renderCalc()};
+  const pane=$('#tt-calc');pane.scrollTop=pane.scrollHeight;
+}
+function toast(msg){const t=$('#cToast');t.innerHTML=msg;clearTimeout(toast.t);toast.t=setTimeout(()=>t.textContent='',2500)}
+function useResult(v){
+  if(lastField&&lastField.isConnected&&!lastField.readOnly){const d=+lastField.dataset.dec||2;lastField.value=v.toFixed(d);const lab=lastField.closest('.field').querySelector('label');toast(`Pasado a ${lab?lab.innerHTML:'la respuesta'}: ${v.toFixed(d)}`);lastField.classList.remove('ok','no')}
+  else{insertAt($('#cIn'),fmtCalc(v));toast('Copiado a la calculadora. Toca primero una casilla de respuesta para pasarlo allí.')}
+}
+function insertAt(inp,txt){const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??inp.value.length;inp.value=inp.value.slice(0,a)+txt+inp.value.slice(b);const c=a+txt.length;inp.focus({preventScroll:true});try{inp.setSelectionRange(c,c)}catch(e){}if(inp.id==='nTxt')saveNote()}
+function saveNote(){try{localStorage.setItem(noteKey,$('#nTxt').value)}catch(e){}}
+function loadNote(key){noteKey=key;let v='';try{v=localStorage.getItem(key)||''}catch(e){}$('#nTxt').value=v}
+const TEMPLATE=`1. Representar (dibujo / qué pasa):
+
+2. Datos:  v₀ =      θ =      y₀ =
+   v₀ₓ = v₀·cos θ =
+   v₀ᵧ = v₀·sin θ =
+
+3. Separar:
+   x(t) = v₀ₓ·t
+   y(t) = y₀ + v₀ᵧ·t − 4.905·t²
+   vᵧ(t) = v₀ᵧ − 9.81·t
+
+4. Condición del evento (y = 0, vᵧ = 0, x = L…):
+
+5. Resolver:
+
+6. Interpretar (unidades, signo, ¿sube o baja?):
+`;
+let redrawScene=null;
+function openTools(tab){$('#tools').hidden=false;document.body.classList.add('tools-open');$('#toolFab').hidden=true;if(tab)selTab(tab);if(redrawScene)redrawScene()}
+function closeTools(){$('#tools').hidden=true;document.body.classList.remove('tools-open');$('#toolFab').hidden=!SES;if(redrawScene)redrawScene()}
+function selTab(t){document.querySelectorAll('.ttabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tt===t?'true':'false'));$('#tt-calc').hidden=t!=='calc';$('#tt-notas').hidden=t!=='notas'}
+(function initTools(){
+  $('#toolFab').onclick=()=>openTools();$('#toolClose').onclick=closeTools;
+  document.querySelectorAll('.ttabs button').forEach(b=>b.onclick=()=>selTab(b.dataset.tt));
+  $('#cForm').addEventListener('submit',e=>{e.preventDefault();const src=$('#cIn').value.trim();if(!src)return;
+    try{const r=calcEval(src);CALC.last=r.v;if(r.name)CALC.vars[r.name]=r.v;CALC.hist.push({e:src,v:r.v});if(CALC.hist.length>40)CALC.hist.shift();$('#cIn').value='';renderCalc()}
+    catch(err){renderCalc(err.message)}});
+  $('#cKeys').addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(!b)return;const inp=$('#cIn');const k=b.dataset.ins;
+    if(k==='DEL'){const a=inp.selectionStart??inp.value.length;if(a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(a);inp.focus({preventScroll:true});inp.setSelectionRange(a-1,a-1)}}
+    else if(k==='CLR'){inp.value='';inp.focus({preventScroll:true})}else insertAt(inp,k)});
+  $('#nKeys').addEventListener('click',e=>{const b=e.target.closest('[data-ins]');if(b)insertAt($('#nTxt'),b.dataset.ins)});
+  $('#nTpl').onclick=()=>{const t=$('#nTxt');t.value=(t.value.trim()?t.value.replace(/\s*$/,'\n\n'):'')+TEMPLATE;saveNote();t.focus({preventScroll:true})};
+  $('#nTxt').addEventListener('input',saveNote);
+  $('#qGo').onclick=()=>{const out=$('#qOut');try{const val=id=>{const t=$(id).value.trim();if(!t)throw Error('Completa A, B y C.');return calcEval(t).v};const A=val('#qA'),Bq=val('#qB'),Cq=val('#qC');
+      if(Math.abs(A)<1e-12)throw Error('A no puede ser 0 (entonces no es cuadrática).');
+      const D=Bq*Bq-4*A*Cq;if(D<0){out.innerHTML='Discriminante negativo: no hay raíces reales. En un problema, eso significa que el proyectil nunca llega a esa altura.';return}
+      const r=quad(A,Bq,Cq);out.innerHTML=`Δ = B² − 4AC = ${fmtCalc(D)}<br>t₁ = ${r[0].toFixed(4)} ; t₂ = ${r[1].toFixed(4)}<br><span class="muted">Quédate con la raíz que tenga sentido físico (t ≥ 0; subida o bajada).</span>`;
+      CALC.hist.push({e:`raíces de ${fmtCalc(A)}t² + (${fmtCalc(Bq)})t + (${fmtCalc(Cq)})`,v:r[1]});CALC.last=r[1];renderCalc()}
+    catch(err){out.innerHTML=`<span class="cerr">${esc(err.message)}</span>`}};
+  document.addEventListener('focusin',e=>{if(e.target.matches('.field input'))lastField=e.target});
+})();
+
+/* ---------- arranque ---------- */
+renderAll();renderAprender();renderTeoria();
+show(location.hash.slice(1)||'practicar');
+setTimeout(initRemote,0);
+let rT;window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{drawLab();drawVec();if(SES&&redrawScene)redrawScene()},150)});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{drawLab();drawVec()});
+</script>
