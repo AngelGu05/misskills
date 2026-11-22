@@ -27,6 +27,7 @@ Busca estos comentarios en el archivo para ubicarte:
 | `/* partes de la animación */` | `CH`, `TOTAL`, `QT`, `CHN`, `STEPS`, `CAPS` | **Sí** |
 | `/* geometría ... */` y `/* escena en el tiempo T */` | Funciones de posición y `renderAt(T,o)` | **Sí**: el dibujo del tema |
 | `/* reproductor */`, `/* panel */` | Play/pausa, línea de tiempo, partes, selección, modo "Ponme a prueba" | No |
+| `/* pantalla completa de la animación */` | Botón y tecla F: la tarjeta del escenario pasa a `position:fixed` (clase `.fs`), pide `requestFullscreen` si existe y copia la definición a `#fsDef` | No |
 | `/* banco de preguntas */` | `MC`, `FILL`, `CASOS`, `SCEN`, `AB_*`, `PAREO`, `ABS` | **Sí** |
 | `/* EXAMEN */` | Motor configurable (presets, pareo, IA/autoevaluación) | No (solo el título "Prueba de Biología · …") |
 | `/* PRÁCTICA */` | Rondas por tema, repaso de errores | `TOPICS` según las partes del tema |
@@ -86,6 +87,7 @@ Patrones para que se vea **natural**:
 - El examen recalcula el total con las partes elegidas. Las preguntas abiertas se corrigen con `claude.use('sample')` si existe; si no, se autoevalúan con la respuesta modelo.
 - `localStorage` siempre va dentro de try/catch. Cambia el prefijo de las claves (`tx-missed`, `tx-excfg`) por uno del tema.
 - El botón de imprimir en "Leer todo" solo aparece fuera de claude.ai, porque ahí `window.print` no funciona.
+- La pantalla completa no depende de `requestFullscreen` (en claude.ai y en Safari de iPhone puede fallar): la clase `.fs` ya hace que la animación llene la ventana. `renderPanel` se envuelve para copiar la tarjeta a `#fsDef`; si cambias `renderPanel`, conserva ese envoltorio.
 
 ## 5. Reglas que evitan errores conocidos
 - **Los totales deben sumar.** Si un preset imita el examen de la profesora, el total anunciado tiene que coincidir con la suma de sus partes.

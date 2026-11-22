@@ -56,7 +56,7 @@ Parte de la app de ejemplo `assets/ejemplo-transcripcion.html`. Su motor es reut
 
 | Pestaña | Qué tiene |
 |---|---|
-| **Proceso** | Animación **continua** del proceso dividida en partes, como si se viera en persona: play/pausa, línea de tiempo, saltar entre partes, "pausar al final de cada parte", velocidad, subtítulos que narran y atajos de teclado. Cada estructura es **clicable** y muestra qué es, qué hace y qué hace en esta parte. Incluye el modo **"Ponme a prueba"** (señalar estructuras sin etiquetas). |
+| **Proceso** | Animación **continua** del proceso dividida en partes, como si se viera en persona: play/pausa, línea de tiempo, saltar entre partes, "pausar al final de cada parte", velocidad, subtítulos que narran y atajos de teclado. Cada estructura es **clicable** y muestra qué es, qué hace y qué hace en esta parte. Incluye el modo **"Ponme a prueba"** (señalar estructuras sin etiquetas) y un botón de **pantalla completa** (tecla F; en pantalla completa, la tarjeta "qué es / qué hace" flota encima y en un celular acostado los controles se compactan). |
 | **Leer todo** | Toda la información en una página: resumen de una línea por parte, cada parte con una imagen fija, explicación y componentes desplegados, glosario A–Z, buscador, índice fijo, botón "Ver esta parte en la animación" e impresión a PDF (solo fuera de claude.ai). |
 | **Lo general** | Tarjetas con lo transversal: definición, tipos, características, comparaciones (por ejemplo eucariota vs. procariota) y "errores comunes y aclaraciones". |
 | **Examen** | **Configurable**: Examen 1, Examen 2… (uno por cada formato real que mande el usuario), solo selección única, solo completar, solo pareo, combinar algunos o combinar todos; largo corto, normal o largo. El total se calcula según lo elegido. Correcciones con explicación y enlace a la parte de la animación. |
@@ -72,7 +72,7 @@ Banco de preguntas: apunta a ≥60 de selección única, ≥40 de completar, ≥
 
 Antes de entregar:
 - Revisa la sintaxis del script con `node --check`.
-- Toma capturas con Playwright en varios momentos de la animación, en el examen, en "Leer todo" y en un celular (390 px) sin scroll horizontal.
+- Toma capturas con Playwright en varios momentos de la animación, en el examen, en "Leer todo" y en un celular (390 px) sin scroll horizontal. Prueba también la pantalla completa en la computadora y en un celular acostado (844×390): debe abrir, mostrar la tarjeta al tocar una estructura y cerrar con Esc.
 - Prueba que cada formato de examen se genere y que su total sea correcto, y que **al elegir un formato la hoja cambie al instante**.
 - Revisa el texto visible de todas las pestañas (y de `DEF`, `STEPS`, `CAPS`, las preguntas y `SUM`) en busca de referencias personales o de origen ("tus apuntes", "PPT", "video", minutos como "3:44", "examen anterior", "profesora", "externo"). Debe dar cero. Hazlo con `node scripts/revisar_texto.js app.html`, que recorre todas las pestañas y los datos y termina en "0 coincidencias". Córrelo también antes de mandarle el archivo HTML al usuario.
 
