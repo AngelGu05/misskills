@@ -66,6 +66,7 @@ Diseño que el usuario pidió y aprobó:
 
 - **Fondo negro** con texto claro. Que no haya letras oscuras sobre fondo oscuro.
 - **Fondo animado** temático en canvas (en el ejemplo: hélices de ADN en 3D, letras de nucleótidos flotando y luces suaves). Las tarjetas son translúcidas para que el fondo se vea. Respeta `prefers-reduced-motion`.
+- **Orientación del dibujo igual a la del video** del estudiante (por ejemplo, en replicación: la horquilla se abre hacia la izquierda, la hebra continua arriba y la discontinua abajo). Si el usuario manda una captura, acomoda las hebras, los extremos 5′/3′ y las enzimas como ahí.
 - La animación debe verse **natural**: objetos que llegan, se mueven, se doblan y se separan con suavidad. Nada de diapositivas que cambian de golpe.
 
 Banco de preguntas: apunta a ≥60 de selección única, ≥40 de completar, ≥45 pares para pareo (los términos pueden repetirse), ≥6 casos de desarrollo y ≥2 análisis de imágenes. Mezcla preguntas de memoria con **casos de aplicación** ("si una mutación impide X, ¿qué pasa?"). Formato de las partes: `references/examen-formato.md`.
