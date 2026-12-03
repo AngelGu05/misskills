@@ -19,6 +19,19 @@ El usuario pidió: "antes de escribirlo escribas las fórmulas y después rempla
 | `half(t)` | `½(9.81)(t)²` para el reemplazo |
 | `nf(x)` / `Pn(x)` | Número con hasta 4 decimales / entre paréntesis si es negativo |
 
+## Explicar con palabras (pedido del usuario)
+
+Sus compañeros no entendían las soluciones solo con fórmulas. Cada paso empieza con un párrafo `<p class="sexp">` que dice **qué hacemos y por qué**, en palabras sencillas:
+
+```js
+S('Despejar el radio',`<p class="sexp">Partimos de a<sub>c</sub> = v²/r. r está dividiendo: multiplicamos ambos lados por r (a<sub>c</sub>·r = v²). Luego a<sub>c</sub> está multiplicando a r: dividimos ambos lados entre a<sub>c</sub>.</p>`+fr(…))
+```
+
+- Cuando hay un despeje, nombra cada operación ("pasamos multiplicando", "dividimos ambos lados entre…", "sacamos factor común").
+- Cuando una fórmula sale de combinar otras, di cuáles y cómo.
+- En condiciones de encuentro, di por qué se iguala, se resta o se suma ("Igualamos las posiciones para encontrar cuándo están en el mismo punto…").
+- En la pestaña Resolución el detalle es mayor: una operación por renglón (`references/resolucion.md`).
+
 ## Reglas
 
 - **Primero la fórmula general, después los números.** Nunca empieces un paso con números.

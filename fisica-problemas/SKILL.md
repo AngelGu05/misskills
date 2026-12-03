@@ -1,85 +1,93 @@
 ---
 name: fisica-problemas
-description: Convierte un tema de física de la escuela con problemas de cálculo (tiro parabólico, MRU, MRUV, caída libre, plano inclinado, dinámica, energía…) en una app web de práctica en español. Parte de la guía y la hoja de práctica del profesor (PDF o fotos) y arma problemas que se generan solos con datos nuevos, comprobados contra la hoja de respuestas, con pistas, solución paso a paso (datos → fórmula → despeje → reemplazo → resultado), simulación animada con el escenario de cada problema, teoría por modelos, resumen de la guía, calculadora y hoja de planteamiento. Después la publica en claude.ai, GitHub y Vercel y prepara el archivo para el Aula de Ciencias. Úsala siempre que el usuario quiera practicar o estudiar problemas de física con números, pase una guía o práctica de física, o pida "hazme una app para practicar problemas", "que me explique cómo resolverlos paso a paso", "problemas infinitos de física" o "una app como la de movimiento parabólico", aunque no diga "skill de física". Para temas de biología o procesos sin cálculos usa escuela-ciencias.
+description: Convierte un tema de física de la escuela con problemas de cálculo (MCU, tiro parabólico, MRU, MRUV, caída libre, plano inclinado, dinámica, energía…) en una app web de práctica en español. Parte de la guía, la hoja de práctica y la clave del profesor (PDF o fotos) y arma problemas que se generan solos con datos nuevos y coinciden con la clave, con pistas, solución paso a paso explicada con palabras, simulación animada, teoría por modelos, los modelos esenciales resumidos, la resolución de cada problema de la hoja de 2 o 3 formas, ejercicios de armar diagramas de resolución, problemas extra inventados, calculadora y notas. Después la publica en GitHub y Vercel (y en claude.ai si el usuario quiere) y prepara el archivo para el Aula de Ciencias. Úsala siempre que el usuario quiera practicar o estudiar problemas de física con números, pase una guía, práctica o clave de física, o pida "hazme una app para practicar problemas", "que expliques cómo resolverlos de varias formas", "problemas infinitos de física" o "una app como la de MCU / movimiento parabólico", aunque no diga "skill de física". Para temas de biología o procesos sin cálculos usa escuela-ciencias.
 ---
 
 # Skill de física: problemas
 
-Convierte la guía y la hoja de práctica de un tema de física en una **app de práctica de problemas** como "Movimiento Parabólico" (la primera que se hizo con esta receta):
+Convierte la guía, la hoja de práctica y la clave de un tema de física en una **app de práctica de problemas**. Hay dos apps hechas con esta receta:
 
-1. **Practicar**: problemas sin límite que se generan con datos nuevos, más los problemas exactos de la hoja del profesor.
-2. **Teoría**: los modelos del tema, cuándo y cómo usar cada uno, con un ejemplo resuelto y una pregunta rápida.
-3. **Resumen**: la guía en tarjetas, tarjetas de repaso que se voltean y un laboratorio interactivo.
-4. **Publicación** en claude.ai, GitHub y Vercel, y el archivo para subir al Aula de Ciencias del usuario.
+- **Movimiento Parabólico** (`assets/plantilla.html`): la primera, 3 pestañas, papel milimetrado.
+- **Movimiento Circular Uniforme** (`assets/plantilla-mcu.html`): la más completa, **úsala como base por defecto**. Tiene 6 pestañas, el diseño "Órbita" y todo lo que el usuario fue pidiendo.
 
-El usuario es un estudiante de secundaria (10.º grado, Panamá) que escribe en español informal. Respóndele en español claro, sin jerga técnica. Si aparece un término como "commit", "deploy" o "repo", explícalo en una frase.
+| Pestaña | Qué tiene |
+|---|---|
+| **Resumen** | La guía en ~12 ideas, tarjetas de repaso que se voltean y un laboratorio con controles y gráficas en vivo |
+| **Modelos** | Los N modelos esenciales (en MCU, 6): qué dicen, por qué son así y qué fórmulas salen despejando |
+| **Teoría** | Una ficha por modelo: fórmulas, cuándo usarlo, cómo, ejemplo resuelto, "Cuidado" y pregunta rápida; "¿Qué modelo uso?" |
+| **Practicar** (abre aquí) | Bloques I–IV con problemas sin límite; Conceptos y gráficas; Mis errores; los problemas de la hoja con sus datos exactos; los problemas extra |
+| **Resolución** | Cada problema de la hoja (y los extra) resuelto de 2 o 3 formas, con datos, incógnitas, qué significa cada letra y cada operación explicada con palabras |
+| **Diagramas** | Ejercicios de armar el plan de resolución (ordenar pasos, completar huecos o elegir el diagrama correcto) con la explicación de cada paso |
+
+El usuario es un estudiante de secundaria (10.º grado, Panamá) que la usa con sus compañeros y escribe en español informal. Respóndele en español claro, sin jerga técnica. Si aparece un término como "commit", "deploy" o "repo", explícalo en una frase.
 
 ## Principios (por qué importan)
 
-- **Los problemas de la hoja deben dar exactamente los resultados del profesor.** Es lo primero que el estudiante va a comparar. Cada problema de la hoja entra en `PRACTICA` con sus datos exactos y se comprueba con `scripts/verificar.js` contra la hoja de respuestas. Si algo no coincide, el error está en tu generador, no en la hoja: revisa redondeos, g = 9.81 y la raíz elegida.
-- **Preguntas concretas, como las de la guía.** El usuario probó una práctica de conceptos "rebuscados" y no le gustó: quiere problemas con números, en el estilo de la hoja. Las preguntas de concepto van aparte (Conceptos y gráficas) y son directas.
-- **Más problemas que los de la hoja, y algunos inventados.** El usuario lo pidió así. Cada tipo de problema de la guía se vuelve un generador con varias historias (contextos), y se agregan tipos nuevos que usan los mismos modelos con situaciones cotidianas (dron, puente, aro de baloncesto, carrito…).
-- **La solución va despacio.** Siempre: **Datos** → **Fórmula** general → **Despeje** (si hace falta) → **Reemplazo** con los números (por ejemplo `½(9.81)(0.82)²`, no `4.905·0.67`) → **Resultado**. Las cuadráticas se resuelven completas: fórmula general, A, B, C, discriminante y las dos raíces, diciendo cuál se usa y por qué. Detalle en `references/soluciones.md`.
-- **Sin gamificación de progreso.** El usuario quitó a propósito las rachas, el reto del día, los XP, los niveles y la pestaña Progreso. No los vuelvas a poner. Sí se quedan el confeti al acertar, el temblor al fallar y "Mis errores".
-- **Fiel a la guía, sin referencias personales en la app.** El contenido de Resumen y Teoría sale de la guía; usa sus convenciones (por ejemplo g = 9.81 m/s², +y hacia arriba, ángulos en grados). En la app **nunca** pongas nombres de profesores ni del colegio ("Prof.", "Docente", "Lic."): solo "Basado en la guía y la práctica de <tema> de Física 10.º". Revisa con `scripts/revisar_texto.js`.
-- **Comprobar antes de decir que funciona.** Sintaxis, hoja del profesor, 500 problemas al azar por tipo sin `NaN`/`undefined`, capturas de todas las escenas en claro y oscuro, y un recorrido en el celular. Si algo no lo pudiste ver (por ejemplo la página de Vercel, que este entorno no abre), dilo.
+- **Pregunta antes de empezar.** El usuario lo pidió explícitamente ("recuerda hacerme preguntas de cómo quiero la página, antes de empezar"). Usa la herramienta de preguntas con opciones y una recomendada, y pregunta también antes de cada sección nueva grande.
+- **Los problemas de la hoja deben dar exactamente los resultados de la clave.** Cada problema entra en `PRACTICA` con sus datos exactos y se comprueba con `scripts/verificar.js`. Si algo no coincide, el error está en tu generador.
+- **Explica con palabras, para quien no entiende.** Sus compañeros no entendían las soluciones solo con fórmulas. Cada paso dice qué se hace y por qué. Cada operación se nombra ("pasamos multiplicando", "sacamos factor común", "restamos los arcos ya que…"). Cada fórmula despejada o combinada dice de dónde sale. Ver `references/soluciones.md` y `references/resolucion.md`.
+- **Incógnitas claras.** Las preguntas empiezan con un verbo (Calcula, Determina, Deduce, Explica) bajo "Qué te piden". En Resolución van los cuadros Datos, Incógnitas y **"Qué significa cada letra"**: nunca uses una letra (como C) sin definirla.
+- **Cada forma de resolver se entiende sola.** Nada de "igual que en la forma A".
+- **Sin referencias a los documentos ni personales.** En la app no van nombres de profesores ni del colegio, ni frases como "según la guía", "ejemplo 3 de la guía", "sección 9", "la de la clave", "la hoja", "problemas de clase", "tu guía". Revisa con `scripts/revisar_texto.js` y busca además esas frases a mano.
+- **Preguntas concretas, como las de la guía.** Problemas con números en el estilo de la hoja; las de concepto van aparte y son directas.
+- **Más problemas que los de la hoja.** Cada tipo de problema de la guía es un generador con varias historias, más tipos inventados con situaciones cotidianas. Si el usuario lo pide, también **problemas extra** con datos fijos y su propio enunciado (vida diaria, Panamá).
+- **Sin gamificación de progreso.** Nada de rachas, XP, niveles ni pestaña Progreso. Sí se quedan el confeti al acertar, el temblor al fallar y "Mis errores".
+- **Comprobar antes de decir que funciona.** Corre `verificar.js`, `probar_secciones.js`, `capturas.js` y `revisar_texto.js`, y mira las capturas. Si algo no lo pudiste ver (por ejemplo la página de Vercel), dilo.
 
 ## Flujo de trabajo
 
 ### Fase 1: Leer el material
 
-1. Lee la guía y la práctica completas (PDF con la herramienta de lectura; fotos con la vista). Anota:
-   - **Modelos y fórmulas** del tema, con la notación de la guía.
-   - **Convenciones**: valor de g, ejes, signos, redondeo (por ejemplo "tiempos con 3 decimales, lo demás con 2").
-   - **Cada problema de la hoja**: datos exactos, qué pide y la **respuesta oficial**. Guárdalas en `practica-esperada.json` (formato en `references/arquitectura.md`).
-   - **Ejemplos resueltos de la guía**: sirven para los ejemplos de Teoría.
-   - **Errores comunes** que menciona la guía: se vuelven preguntas de concepto y avisos de "Cuidado".
-2. Agrupa los problemas en **bloques** de dificultad, como los de la hoja (en tiro parabólico: I componentes y movimiento completo, II alturas distintas, III obstáculos y datos desconocidos, IV retos).
-3. Si el tema no es tiro parabólico, decide qué escenas hacen falta (un carro en MRU, un plano inclinado, una polea…) y revisa `references/escenas.md`.
+1. Busca la skill y el material: si el usuario dice "la última skill que creé", está en su repo `misskills` (y en el historial de sesiones).
+2. Lee la guía, la práctica y la clave completas. Anota:
+   - **Modelos y fórmulas**, con la notación de la guía. Anota también cuáles son "esenciales" y cuáles salen despejando.
+   - **Convenciones**: valor de g, ejes, signos (antihorario positivo, Ω = |ω|), redondeo.
+   - **Cada problema de la hoja**: datos exactos, qué pide y la **respuesta oficial** → `practica-esperada.json`.
+   - **La clave detallada**: su método es la "Forma A" de la Resolución.
+   - **Ejemplos resueltos de la guía** (para Teoría) y **errores comunes** (para preguntas de concepto y "Cuidado").
+3. Agrupa los problemas en **bloques** I–IV de dificultad, como la hoja.
 
-### Fase 2: Proponer y preguntar lo mínimo
+### Fase 2: Preguntar
 
-Resume en el chat qué tendrá la app (bloques, tipos de problema, cuáles son inventados, modelos de Teoría) y pregunta solo lo que cambie el resultado, por ejemplo si quiere algún contexto en particular. Si el usuario ya dijo "hazla como la de parabólico", no preguntes: construye.
+Resume en el chat qué tendrá la app y pregunta con opciones (marca una como recomendada):
+
+- **Dónde va cada sección** (pestaña propia, dentro de otra…).
+- **Diseño**: Órbita (oscuro con anillos, vidrio y neón; arranca oscuro y tiene botón ☀️/🌙), papel milimetrado (el de parabólico) o constelación (`scripts/estilo_constelacion.py`). Si dice "haz algo nuevo y creativo", propón 3 estilos con vista previa.
+- **Publicación**: GitHub + Vercel, Aula de Ciencias, claude.ai. Si es GitHub, pídele el **nombre del repo** y pásale ya el enlace para crearlo (`references/publicar.md`).
+- **Nivel de detalle** de las explicaciones y **qué modelos** considera esenciales.
+
+Si el usuario ya dijo exactamente lo que quiere, no repitas preguntas.
 
 ### Fase 3: Construir la app
 
-Parte de `assets/plantilla.html` (la app de Movimiento Parabólico, completa y probada) y cambia solo el contenido del tema. Lee `references/arquitectura.md` para saber qué reemplazar y qué conservar.
+Parte de `assets/plantilla-mcu.html` y cambia el contenido del tema. Lee `references/arquitectura.md` para saber qué reemplazar y qué conservar, y `references/escenas.md` para las escenas.
 
-| Pestaña | Qué tiene |
-|---|---|
-| **Practicar** (abre aquí) | Bloques I–IV con problemas sin límite; "Conceptos y gráficas"; "Mis errores" (repite los tipos donde falló); los problemas de la hoja con sus datos exactos. Cada problema: enunciado, escena dibujada, casillas de respuesta, 2 pistas y luego la solución, 2 intentos, tolerancia por redondeo y aviso de signo. Al terminar: solución paso a paso y "Ver simulación". Botón flotante **Calculadora y notas**. |
-| **Teoría** | "¿Qué modelo uso?" (pregunta → modelo y condición) y una ficha por modelo: fórmulas, qué describe, úsalo cuando, cómo usarlo, ejemplo resuelto de la guía, "Cuidado", pregunta rápida "Comprueba" y "Practicar este modelo". Las fichas se despliegan. |
-| **Resumen** | Tarjetas de repaso que se voltean, la guía en ~10 ideas y un laboratorio con controles deslizantes y gráficas en vivo. |
+1. **Núcleo** (`<script id="core">`): funciones del modelo, `BLOCKS`, generadores (`gen`), `PRACTICA`, `EXTRA`, `MCQ` y `GRAPHS`. Los pasos de cada solución llevan su párrafo `sexp` con palabras (`references/soluciones.md`).
+2. **Escenas**: una por tipo de situación, según la historia del enunciado.
+3. **Resumen, Teoría, Modelos** (`ESS`), **Resolución** (`RESOL`) y **Diagramas** (`DIAG`): ver `references/resolucion.md` y `references/modelos-y-diagramas.md`.
+4. Calculadora en el modo de ángulo que use el tema (RAD para MCU) y conversor de unidades si el tema lo pide.
 
-Diseño que el usuario pidió y aprobó (ya está en la plantilla):
-
-- **Fondo claro tipo papel milimetrado** con dibujos del tema (trayectorias, fórmulas) y modo oscuro automático.
-- **Tarjetas con color**, una por bloque (azul, morado, verde, frambuesa, ámbar), no blancas. Lo dijo: "veo mucho blanco".
-- **Interactivo**: confeti al acertar, temblor al fallar, tarjetas que se voltean, fichas que se despliegan.
-- **Escenas dibujadas según la historia** del problema (edificio con persona en el balcón, mesa, acantilado, dron, catapulta, aro…), con el objeto girando, sombra, marcas a intervalos iguales, flechas de vₓ y vᵧ y polvo o salpicadura al caer. Pidió "que lo dibujes" y luego "mejora un poco más los dibujos".
-- El **nombre de la app es el nombre del tema** ("Movimiento Parabólico"), no un nombre inventado.
-- Variante opcional que le gustó pero no adoptó: `scripts/estilo_constelacion.py` (oscuro, estrellas, acento amarillo). Úsala solo si la pide.
-
-Cantidades orientativas: 15–20 tipos de problema (generadores) con 2–4 historias cada uno, todos los problemas de la hoja, ~30 preguntas de concepto, una ficha de Teoría por modelo (7–9) y ~14 tarjetas de repaso.
+Cantidades orientativas: 15–20 generadores con 2–4 historias cada uno, todos los problemas de la hoja, ~30 preguntas de concepto, una ficha de Teoría por modelo (8–10), 5–6 modelos esenciales, 2–3 formas por problema en Resolución, ~15 ejercicios de diagramas, ~14 tarjetas de repaso y 10 problemas extra si los pide.
 
 Antes de entregar:
-- `node scripts/verificar.js app.html practica-esperada.json` → hoja del profesor exacta y 0 generadores con problemas.
-- `node scripts/capturas.js app.html <carpeta>` → mira las imágenes de todas las escenas (antes, mitad y final; claro y oscuro) y el recorrido en el celular. Corrige piezas encimadas, enterradas o fuera de escala.
-- `node scripts/revisar_texto.js app.html` → 0 coincidencias.
+- `node scripts/verificar.js app.html practica-esperada.json`: la hoja coincide con la clave y los generadores no dan problemas.
+- `node scripts/probar_secciones.js app.html`: pestañas, problemas fijos y extra, Resolución y Diagramas.
+- `node scripts/capturas.js app.html <carpeta>`: mira las escenas (claro y oscuro) y el recorrido en el celular. Corrige piezas encimadas o fuera de escala.
+- `node scripts/revisar_texto.js app.html "Apellido" "Colegio"` y una búsqueda de "guía", "clave", "hoja", "de clase": nada que aluda a los documentos.
 
 ### Fase 4: Publicar
 
-Pasos y detalles en `references/publicar.md`:
+Pasos y lecciones en `references/publicar.md`:
 
-1. **claude.ai**: publica `app.html` como Artifact con `capabilities: {db: {}, user: {}}` (el progreso de "Mis errores" se guarda en la cuenta).
-2. **GitHub**: este entorno no puede crear repositorios. Pide al usuario que lo cree vacío (te da el enlace `github.com/new?name=<repo>&visibility=private`), conéctalo con `add_repo` y sube. Copia `assets/repo/` (build.sh con Vercel Web Analytics, vercel.json, .gitignore) y escribe README y CLAUDE.md.
-3. **Vercel**: el usuario importa el repo en vercel.com/new y activa Analytics; después haz un commit vacío para republicar. Comprueba el despliegue con `gh api repos/<owner>/<repo>/commits/main/status`.
-4. **Aula de Ciencias**: genera el archivo con `scripts/archivo_aula.sh app.html <tema>-aula.html` y envíaselo. Explica que el Aula guarda una copia: **hay que volver a subirlo después de cada cambio** (Panel → Lecciones → editar → Elegir archivo), y que ahí "Mis errores" y las notas no se guardan.
+1. **GitHub**: el usuario crea el repo vacío; tú lo conectas con `add_repo` y subes `app.html`, `scripts/build.sh`, `vercel.json`, `.gitignore`, `README.md`, `CLAUDE.md` (de `assets/repo/`) y `scripts/practica-esperada.json`.
+2. **Vercel**: el usuario lo importa; después cada push a `main` se publica solo.
+3. **Aula de Ciencias**: `bash scripts/archivo_aula.sh app.html <tema>-aula.html` y envíaselo **después de cada cambio**, recordándole que lo vuelva a subir.
+4. **claude.ai** (solo si lo pide): Artifact con `capabilities: {db: {}, user: {}}`.
 
-Después de cada cambio posterior: publica el Artifact con su `url`, haz commit y push (Vercel despliega solo) y, si el usuario usa el Aula, mándale el archivo nuevo.
+Después de cada cambio posterior: verifica, haz commit y push a `main`, genera el archivo del Aula y envíaselo.
 
 ## Formato de las respuestas en el chat
 
-- Usa encabezados, listas y tablas cortas; párrafos breves.
-- Al terminar un cambio, resume qué cambió, dónde verlo, qué comprobaste (con números: "los 12 problemas de la hoja coinciden") y qué no pudiste verificar.
+- Encabezados, listas y tablas cortas; párrafos breves.
+- Al terminar un cambio, resume qué cambió (con un ejemplo de "antes → ahora" si es texto), dónde verlo, qué comprobaste con números ("los 15 problemas coinciden con la clave", "16 ejercicios × 3 formatos se corrigen bien") y qué no pudiste verificar.
 - Los enlaces de repositorio y de páginas van como URLs completas.

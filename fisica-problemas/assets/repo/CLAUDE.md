@@ -1,9 +1,12 @@
 # Instrucciones para Claude
 
 - La fuente única de la app es `app.html`. No crees un `index.html` a mano: lo genera `scripts/build.sh`.
-- `app.html` no lleva `<!doctype>`, `<html>`, `<head>` ni `<body>`: el Artifact de claude.ai y `build.sh` añaden ese esqueleto.
+- `app.html` no lleva `<!doctype>`, `<html>`, `<head>` ni `<body>`: `build.sh` (y el Artifact de claude.ai, si se usa) añaden ese esqueleto.
 - Después de cada cambio:
-  1. Publica `app.html` en el Artifact existente: <URL DEL ARTIFACT> (pasa esa URL como `url`).
-  2. Haz commit y push a `main`: Vercel despliega automáticamente.
-  3. Si el usuario usa el Aula de Ciencias, genera el archivo para subir y envíaselo (no se actualiza solo).
-- Si cambias la física o los generadores, verifica que los problemas de `PRACTICA` sigan dando los resultados de la hoja (`node verificar.js app.html practica-esperada.json`, de la skill fisica-problemas).
+  1. Haz commit y push a `main`: Vercel despliega automáticamente.
+  2. Genera el archivo para el Aula de Ciencias (`archivo_aula.sh` de la skill fisica-problemas) y envíaselo al usuario: el Aula no se actualiza sola.
+  3. Si hay un Artifact de claude.ai (<URL DEL ARTIFACT o "no se usa">), publícalo con ese `url`.
+- Si cambias la física o los generadores: `node verificar.js app.html scripts/practica-esperada.json` (skill fisica-problemas) debe coincidir con la hoja.
+- Si cambias Resolución, Diagramas o los problemas fijos: `node probar_secciones.js app.html` (skill fisica-problemas).
+- La pestaña Resolución (`RESOL`) está escrita a mano: si cambias datos de la hoja, revísala.
+- En la app no van nombres de profesores ni del colegio, ni frases como "según la guía", "la clave", "la hoja" o "problemas de clase".

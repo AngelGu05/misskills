@@ -1,5 +1,12 @@
 # Arquitectura de la app (plantilla)
 
+Hay dos plantillas:
+
+- `assets/plantilla-mcu.html` (**la más completa, úsala por defecto**): Movimiento Circular Uniforme. 6 pestañas (Resumen · Modelos · Teoría · Practicar · Resolución · Diagramas), diseño Órbita con botón de modo claro/oscuro, problemas extra, soluciones con explicaciones en palabras.
+- `assets/plantilla.html`: Movimiento Parabólico, la primera. 3 pestañas, papel milimetrado, escenas de tiro parabólico (persona, edificio, cañón…). Úsala si el tema es de proyectiles o si el usuario quiere ese estilo.
+
+Lo que sigue vale para las dos; las secciones nuevas están al final.
+
 `assets/plantilla.html` es un solo archivo, sin `<!doctype>`, `<html>`, `<head>` ni `<body>`: el Artifact de claude.ai y `build.sh` agregan ese esqueleto. Tiene dos `<script>`:
 
 1. `<script id="core">`: física, generadores y datos. **No toca la página**, así `scripts/verificar.js` lo puede cargar en Node. Mantén el `id="core"` y no uses `document` ni `window` dentro.
@@ -83,3 +90,31 @@ Las claves son las de `fields`; los valores van como en la hoja de respuestas (n
 - Artifact: `claude.use('db')` guarda `{stats, practica}` en `data/users/<id>/progreso` (privado por usuario). Requiere `capabilities: {db:{}, user:{}}`.
 - Vercel: `localStorage` con `KEY`.
 - Aula de Ciencias: el marco aislado no permite guardar; todo funciona salvo recordar "Mis errores", notas y ✓.
+
+## Secciones nuevas (plantilla de MCU)
+
+| Dónde (buscar) | Qué es | Detalle |
+|---|---|---|
+| `const TABS=` y `<nav class="tabs">` | Las 6 pestañas | Etiquetas cortas: caben 6 a 390 px con letra de 9.5 px |
+| `const ESS=` | Pestaña Modelos | `references/modelos-y-diagramas.md` |
+| `const RESOL=` y `RESOL.push(` | Pestaña Resolución | `references/resolucion.md` |
+| `const DIAG=` | Pestaña Diagramas | `references/modelos-y-diagramas.md` |
+| `const EXTRA=` | Problemas extra inventados | Igual que `PRACTICA`, con `n` desde 16, `lab:'Extra 1'` y `p.txt` (enunciado propio) |
+| `const PALL=` | Busca un problema fijo por `n` en `PRACTICA` o `EXTRA` | Úsalo en vez de `PRACTICA[n-1]` |
+| `makeProblem` | Si `params.txt` existe, reemplaza `pr.text` | Así un generador sirve para un enunciado nuevo (lavadora, rueda de la fortuna…) sin tocar sus historias |
+| `#themeBtn`, `applyTheme` | Botón ☀️/🌙 | Arranca en oscuro; guarda la elección en `localStorage` (`<tema>-tema`) |
+| `#cMode`, `ANG` | Calculadora en RAD o DEG | El tema usa radianes: por defecto RAD |
+| `#cvIn`, `#cvU` | Conversor rpm ↔ Hz ↔ rad/s ↔ T | Reemplaza la fórmula cuadrática de la plantilla de parabólico |
+
+### Problemas extra
+
+```js
+const EXTRA=[{n:16,lab:'Extra 1',t:'La lavadora centrifugando',id:'conteo',
+  p:{N:600,dt:60,r:0.25,dt2:15,ctx:1,txt:'En el centrifugado, el tambor de una lavadora…'}}];
+```
+
+`ctx` elige el dibujo del generador; `txt` reemplaza el enunciado. Escribe el texto con todos los datos que piden las preguntas del generador. En Practicar van en su propia tarjeta ("Problemas extras") y en Resolución bajo el título "Problemas extras". Comprueba que la app acepta sus respuestas con `probar_secciones.js` y revisa los números a mano.
+
+### Preguntas (`ask`)
+
+Cada pregunta empieza con un verbo: **Calcula, Determina, Deduce, Identifica, Indica, Explica**. Arriba de la lista va "Qué te piden". El usuario se quejó de que sin verbos no quedaba claro cuáles eran las incógnitas.

@@ -35,3 +35,17 @@ Se arma con `Object.assign({paths…}, deco(lanz, bola, suelo, {extra}))`. Elige
 ## Revisión
 
 `scripts/capturas.js` dibuja todos los generadores con todas sus historias en tres momentos y en claro y oscuro. Busca piezas encimadas, enterradas, gigantes o fuera del dibujo, y etiquetas encimadas.
+
+## Escenas de MCU (plantilla de MCU)
+
+`drawScene` elige según `scene.type`:
+
+| `type` | Qué dibuja | Campos |
+|---|---|---|
+| `giro` (por defecto) | Vista superior: circunferencia, móviles con rastro, marcas cada décimo, flechas de v (cian) y a꜀ (naranja), reloj | `deco`, `movers:[{r, th0, w, lab, t0}]`, `T` (segundos simulados), `chord` (flecha Δr), `axes`, `lr` (etiqueta del radio), `body` (radio de la Tierra relativo) |
+| `correa` | Dos poleas con correa abierta que avanza, marcas girando, flecha de v | `rA, rB, wA, T` |
+| `salida` | Panel izquierdo: vista superior del giro hasta soltarse. Panel derecho: vista lateral de la caída con h, R y g | `r, h, R, v0, w, tf` |
+
+`deco` cambia el fondo de la escena según la historia: `disco`, `vinilo`, `ventilador`, `rueda`, `noria`, `carrusel`, `pista` (carriles de tartán, uno por radio), `reloj` (con segundero), `tierra`, `plano`. Helpers: `G1(deco, movers, opciones)` y `M(r, th0, w, {lab, t0})`. Un móvil con `t0` espera quieto hasta ese instante ("A espera").
+
+Las etiquetas de texto no deben encimarse con la otra vista: en `salida` la cota de h va rotada, junto a la línea divisoria.

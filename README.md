@@ -5,7 +5,7 @@ Skills personales para Claude.
 | Skill | Para qué sirve |
 |---|---|
 | [`escuela-ciencias`](escuela-ciencias/SKILL.md) | Convierte un tema de ciencias de la escuela (video de YouTube, PPT, apuntes, exámenes viejos) en una explicación fiel, apuntes corregidos y una app de estudio con animación interactiva, lectura completa, examen tipo profesora y práctica. Además la publica en claude.ai, GitHub y Vercel. |
-| [`fisica-problemas`](fisica-problemas/SKILL.md) | Convierte la guía y la hoja de práctica de un tema de física con cálculos (tiro parabólico, MRU, caída libre, dinámica…) en una app de práctica: problemas que se generan solos y coinciden con la hoja del profesor, solución paso a paso (datos → fórmula → despeje → reemplazo → resultado), simulación con el escenario de cada problema, teoría por modelos, resumen, calculadora y notas. La publica en claude.ai, GitHub y Vercel y prepara el archivo para el Aula de Ciencias. |
+| [`fisica-problemas`](fisica-problemas/SKILL.md) | Convierte la guía, la hoja de práctica y la clave de un tema de física con cálculos (MCU, tiro parabólico, MRU, caída libre, dinámica…) en una app de práctica: problemas que se generan solos y coinciden con la clave, soluciones explicadas con palabras, simulación del escenario de cada problema, teoría por modelos, los modelos esenciales resumidos, la resolución de cada problema de 2 o 3 formas, ejercicios de armar diagramas de resolución y problemas extra. La publica en GitHub y Vercel y prepara el archivo para el Aula de Ciencias. |
 
 ## Cómo usarlas
 
