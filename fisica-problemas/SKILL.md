@@ -7,7 +7,7 @@ description: Convierte un tema de física de la escuela con problemas de cálcul
 
 Convierte la guía, la hoja de práctica y la clave de un tema de física en una **app de práctica de problemas**. Hay dos apps hechas con esta receta:
 
-- **Movimiento Parabólico** (`assets/plantilla.html`): la primera, 3 pestañas, papel milimetrado.
+- **Movimiento Parabólico** (`assets/plantilla.html`): 6 pestañas, papel milimetrado y **escenas ilustradas** (cielo, montañas, personas con proporciones reales, cámara que sigue al objeto, medidas dibujadas y controles de video). Úsala como base de las escenas.
 - **Movimiento Circular Uniforme** (`assets/plantilla-mcu.html`): la más completa, **úsala como base por defecto**. Tiene 6 pestañas, el diseño "Órbita" y todo lo que el usuario fue pidiendo.
 
 | Pestaña | Qué tiene |
