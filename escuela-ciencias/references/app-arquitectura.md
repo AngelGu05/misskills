@@ -75,6 +75,8 @@ Ayudantes dentro de `renderAt`:
 - `A(...)` es una anotación que no se puede tocar. `inset(...)` es un recuadro explicativo.
 - `prog(T,a,b)` es una interpolación suavizada entre los tiempos a y b; `lin` es lineal; `pw(T,[[t,v],...])` es por tramos.
 
+Orientación como en el video: en el ejemplo, el ARN cuelga **debajo** del ADN con el 5′ abajo a la izquierda, como en el video de clase. Se dibuja con las coordenadas de siempre (y≈230) y al final se refleja respecto del eje del ADN con un grupo `matrix(1,0,0,-1,0,674)` (y = 337 es el centro del ADN). Las etiquetas de esa parte van en otro grupo reflejado, y cada `<text>` lleva su propio `transform` para no quedar de cabeza. Por eso los textos centrados en un círculo (la G de la caperuza, las letras G/A/AG, los números del examen) usan `dominant-baseline="central"`. El lienzo mide 1000×658 y el mapa del gen va abajo (y≈580). Para otro tema, acomoda arriba/abajo e izquierda/derecha según la captura del video del estudiante.
+
 Patrones para que se vea **natural**:
 - Las proteínas **llegan volando** desde fuera con `prog`, y después oscilan un poco con `Math.sin(T*2)*0.8`.
 - Las formas cambian por **interpolación de puntos** (polilíneas con la misma cantidad de puntos), por ejemplo el ADN que se dobla. No cambies de dibujo de golpe.

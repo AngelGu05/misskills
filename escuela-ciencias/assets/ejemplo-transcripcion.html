@@ -408,7 +408,7 @@ body.fslock{overflow:hidden}
   <div class="proc">
     <div class="stagecard">
       <div class="stagehead"><span class="t" id="stageTag">Núcleo celular</span><span class="hint" id="dragHint">Toca cualquier parte del dibujo para ver qué es y qué hace</span></div>
-      <div class="scroller" id="scroller"><svg id="dia" viewBox="0 0 1000 500" role="img" aria-label="Animación de la transcripción"></svg></div>
+      <div class="scroller" id="scroller"><svg id="dia" viewBox="0 0 1000 658" role="img" aria-label="Animación de la transcripción"></svg></div>
       <div class="fsdef" id="fsDef" hidden></div>
       <div class="capbar" aria-live="off"><span class="cn" id="capNum">0</span><p id="caption"></p></div>
       <div class="player">
@@ -816,7 +816,7 @@ function renderAt(T,opt){
  const leader=(x,y,lx,ly)=>{if(lx==null)return'';const sy=ly>y?y+5:y-17;return `<line x1="${x}" y1="${sy}" x2="${lx}" y2="${ly}" class="ld"/>`};
  function L(id,x,y,txt,anchor='middle',lx=null,ly=null,cls='lb',op=1){
   if(o.nums){const n=o.nums[id];if(n&&!done.has(id)){done.add(id);const by=y-6;
-    lab.push(`${lx!=null?`<line x1="${x}" y1="${by}" x2="${lx}" y2="${ly}" class="ld"/>`:''}<g class="badge"><circle cx="${x}" cy="${by}" r="14"/><text x="${x}" y="${by+5}" text-anchor="middle">${n}</text></g>`);}return;}
+    lab.push(`${lx!=null?`<line x1="${x}" y1="${by}" x2="${lx}" y2="${ly}" class="ld"/>`:''}<g class="badge"><circle cx="${x}" cy="${by}" r="14"/><text x="${x}" y="${by}" text-anchor="middle" dominant-baseline="central">${n}</text></g>`);}return;}
   if(!o.labels||op<=0.05)return;
   lab.push(H(id,`${cls==='lb-in'?'':leader(x,y,lx,ly)}<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${txt}</text>`,op<1?` style="opacity:${op.toFixed(2)}"`:''));
  }
@@ -856,19 +856,19 @@ function renderAt(T,opt){
   A(994,327,'3′','middle','an',true);A(994,357,'5′','middle','an',true);
   {let c='';[470,620,770,920].filter(x=>!(bub&&Math.abs(x-bx)<95)).forEach(x=>{c+=`M${x-5},317 L${x+3},322 L${x-5},327 M${x+5},347 L${x-3},352 L${x+5},357 `});if(c)out.push(`<path d="${c}" ${st(null,'var(--stage)',2.2,'stroke-linejoin:round')}/>`);}
   if(bend<.05){A(6,312,'5′','start','an',true);A(6,374,'3′','start','an',true);}
-  if(!o.nums)A(500,482,'codificante 5′→3′ · molde (no codificante) 3′→5′: de ella se copia el ARN · ARN 5′→3′','middle','an',true);
+  if(!o.nums)A(500,646,'codificante 5′→3′ · molde (no codificante) 3′→5′: de ella se copia el ARN · ARN 5′→3′','middle','an',true);
   /* mapa del gen */
-  out.push(`<rect x="0" y="409" width="300" height="2" ${st('var(--line)')}/><rect x="880" y="409" width="105" height="2" ${st('var(--line)')}/>`);
-  out.push(H('promotor',`<rect x="300" y="403" width="110" height="14" rx="3" ${st('var(--prom)')}/>`));
-  RSEG.slice(0,5).forEach(([t,a,b])=>out.push(H(t==='e'?'exon':'intron',t==='e'?`<rect x="${a}" y="400" width="${b-a}" height="20" rx="3" ${st('var(--exon)')}/>`:`<rect x="${a}" y="406" width="${b-a}" height="8" ${st('var(--intronT)')}/>`)));
-  L('promotor',355,444,'promotor');L('exon',475,444,'exón','middle',null,null,'lb sm');L('intron',565,444,'intrón','middle',null,null,'lb sm');
-  if(o.labels&&!o.nums)[[655,'exon','exón'],[735,'intron','intrón'],[825,'exon','exón']].forEach(([x,id,t])=>lab.push(H(id,`<text x="${x}" y="444" text-anchor="middle" class="lb sm">${t}</text>`)));
-  A(20,482,'← río arriba','start');A(985,482,'río abajo →','end');
+  out.push(`<rect x="0" y="582" width="300" height="2" ${st('var(--line)')}/><rect x="880" y="582" width="105" height="2" ${st('var(--line)')}/>`);
+  out.push(H('promotor',`<rect x="300" y="576" width="110" height="14" rx="3" ${st('var(--prom)')}/>`));
+  RSEG.slice(0,5).forEach(([t,a,b])=>out.push(H(t==='e'?'exon':'intron',t==='e'?`<rect x="${a}" y="573" width="${b-a}" height="20" rx="3" ${st('var(--exon)')}/>`:`<rect x="${a}" y="579" width="${b-a}" height="8" ${st('var(--intronT)')}/>`)));
+  L('promotor',355,616,'promotor');L('exon',475,616,'exón','middle',null,null,'lb sm');L('intron',565,616,'intrón','middle',null,null,'lb sm');
+  if(o.labels&&!o.nums)[[655,'exon','exón'],[735,'intron','intrón'],[825,'exon','exón']].forEach(([x,id,t])=>lab.push(H(id,`<text x="${x}" y="616" text-anchor="middle" class="lb sm">${t}</text>`)));
+  A(20,646,'← río arriba','start');A(985,646,'río abajo →','end');
   if(T<21&&bend<.05){L('enhancer',115,306,'enhancer');if(T<21)L('intergenica',225,386,'región intergénica','middle',null,null,'lb',1-lin(T,20,21));}
   else if(bend>.5)L('enhancer',em[0],em[1]-28,'enhancer','middle',null,null,'lb',Math.min(1,(bend-.5)*3)*(1-lin(T,31,32)));
   L('tata',349,384,'caja TATA','middle',null,null,'lb',1-lin(T,30,31));
   if(T<31){L('codificante',980,306,'hebra codificante (5′→3′)','end',null,null,'lb',1-lin(T,6,7));L('molde',980,382,'hebra molde o no codificante (3′→5′)','end',null,null,'lb',1-lin(T,6,7));}
-  else if(T<84.5){const lx=P&&P.x>660?460:980,an=lx===460?'start':'end';L('codificante',lx,306,'hebra codificante',an);L('molde',lx,382,'hebra molde (no codificante)',an);}
+  else if(T<84.5&&(T<53||T>=79||o.nums)){const lx=P&&P.x>660?460:980,an=lx===460?'start':'end';L('codificante',lx,306,'hebra codificante',an);L('molde',lx,382,'hebra molde (no codificante)',an);}
   const s1o=1-lin(T,17,18.5);
   if(s1o>0){out.push(H('sitio1',`<g style="opacity:${s1o.toFixed(2)}"><path d="M430,316 L430,290 L450,290" ${st(null,'var(--ink)',2.5)}/><path d="M448,284 L460,290 L448,296Z" ${st('var(--ink)')}/></g>`));L('sitio1',468,295,'+1','start',null,null,'lb',s1o);}
   /* factores basales */
@@ -887,7 +887,8 @@ function renderAt(T,opt){
    if(T>=26){const s=prog(T,26,28);out.push(H('mediador',`<ellipse cx="390" cy="242" rx="${(48*s).toFixed(1)}" ry="${(28*s).toFixed(1)}" ${st('var(--med)',null,0,`opacity:${(.92*fo).toFixed(2)}`)}/>`));
     L('mediador',500,246,'proteína mediadora','start',438,242,'lb',s*fo);}
   }
-  /* ARN */
+  /* ARN (se dibuja como siempre y al final se refleja debajo del ADN) */
+  const o0=out.length,l0=lab.length;
   const sp=splice(T);const tip=P&&P.act?P.x-55:0;
   if(T>=31&&T<72&&tip>430){
    let rna='',endX=430,endKind='e';
@@ -902,7 +903,7 @@ function renderAt(T,opt){
    const td=`M${endX.toFixed(1)},230 Q${(P.x-16).toFixed(1)},232 ${(P.x-12).toFixed(1)},318`;
    rna+=`<path d="${td}" ${st(null,endKind==='e'?'var(--rna)':'var(--rnaI)',9)}/><path d="M430,230 L${endX.toFixed(1)},230" ${st(null,'transparent',20)}/>`;
    if(T<55){let c='';for(let x=470;x<endX-20;x+=90)c+=`M${x-4},226 L${x+3},230 L${x-4},234 `;if(c)rna+=`<path d="${c}" ${st(null,'var(--stage)',2,'stroke-linejoin:round')}/>`;}
-   if(T<53)A(P.x-30,300,'3′','end','an',true);
+   if(T<53)A(P.x-30,286,'3′','end','an',true);
    out.push(H('arn',rna));
    if(T<44)A(424,236,'5′','end','an',true);
    if(T<53&&tip>480)L('arn',520,206,'ARN (transcripto primario)','start',null,null,'lb',Math.min(1,(tip-480)/40)*(1-lin(T,52,53)));
@@ -913,7 +914,7 @@ function renderAt(T,opt){
     if(n===1&&rel<=0){
      const bp=t=>{const P0=[x0,230],P1=[x0-h*.35,230-h],P2=[x0+w+h*.35,230-h],P3=[x0+w,230];const u=1-t;return [u*u*u*P0[0]+3*u*u*t*P1[0]+3*u*t*t*P2[0]+t*t*t*P3[0],u*u*u*P0[1]+3*u*u*t*P1[1]+3*u*t*t*P2[1]+t*t*t*P3[1]]};
      const G=h<.5?[x0+8,230]:bp(.06),Ab=h<.5?[x0+w*.8,230]:bp(.72),AG=h<.5?[x0+w-6,230]:bp(.97);
-     const mk=(id,p,t,r=10)=>out.push(H(id,`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" ${st('var(--ink)','var(--stage)',1.5,`opacity:${s.toFixed(2)}`)}/><text x="${p[0].toFixed(1)}" y="${(p[1]+4).toFixed(1)}" text-anchor="middle" class="mk">${t}</text>`));
+     const mk=(id,p,t,r=10)=>out.push(H(id,`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" ${st('var(--ink)','var(--stage)',1.5,`opacity:${s.toFixed(2)}`)}/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="mk">${t}</text>`));
      if(s>.3){mk('dador',G,'G');mk('ramificacion',Ab,'A');mk('receptor',AG,'AG',12);
       L('espliceosoma',xc-95,150,'espliceosoma','end',xc-50,195);if(h>25)L('lazo',xc,230-h-14,'lazo');
       L('ramificacion',Ab[0]+20,140,'ramificación (A)','start',Ab[0]+3,Ab[1]-9);L('dador',G[0]-18,276,'dador (G)','end',G[0],G[1]+11);L('receptor',AG[0]+30,276,'aceptor (AG)','start',AG[0]+4,AG[1]+12);}
@@ -928,28 +929,31 @@ function renderAt(T,opt){
    out.push(H('arnm',`<path d="M430,230 L720,230" ${st(null,'transparent',20)}/><path d="M430,230 L720,230" ${st(null,'var(--rna)',9)}/><path d="M520,224 L520,236 M610,224 L610,236" ${st(null,'var(--stage)',2)}/><path d="M466,226 L473,230 L466,234 M556,226 L563,230 L556,234 M646,226 L653,230 L646,234" ${st(null,'var(--stage)',2,'stroke-linejoin:round')}/>`));
    out.push(H('aauaaa',`<rect x="676" y="221" width="24" height="18" rx="3" ${st('var(--enh)')}/>`));
    const tl=100*prog(T,73,77);if(tl>1)out.push(H('cola',`<path d="${wave(722,230,tl)}" ${st(null,'transparent',18)}/><path d="${wave(722,230,tl)}" ${st(null,'var(--polyA)',5,'stroke-linejoin:round')}/>`));
-   if(T<79){L('aauaaa',688,204,'señal AAUAAA','middle',688,219);if(tl>30)L('cola',772,270,'cola poli(A)');L('arnm',520,268,'ARNm (exones unidos)');}
+   if(T<79){L('aauaaa',672,204,'señal AAUAAA','end',688,219);if(tl>30)L('cola',772,270,'cola poli(A)');L('arnm',520,268,'ARNm (exones unidos)');}
    else {L('arnm',575,268,'ARNm maduro');L('cola',782,196,'cola poli(A)');}
    if(T<79){const co=Math.min(1,lin(T,71.5,72))*(1-lin(T,78,79));out.push(H('corte',`<g style="opacity:${co.toFixed(2)}"><path d="M722,208 L722,256" ${st(null,'transparent',14)}/><path d="M722,208 L722,256" ${st(null,'var(--bad)',2.5,'stroke-dasharray:4 4')}/></g>`));L('corte',712,298,'corte','end',722,258,'lb',co);}
    if(T<79){const pa=prog(T,72,73);const px=pa<1?lerp(800,724,pa):724+tl,py=pa<1?lerp(140,212,pa):212;const po=1-lin(T,78,79);
     out.push(H('polyapol',`<ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="22" ry="16" ${st('var(--fac)','var(--facEdge)',1.5,`opacity:${po.toFixed(2)}`)}/>`));L('polyapol',Math.max(px,730),174,'poli(A) polimerasa','middle',px,py-16,'lb',po);}
    if(T<84.5&&P){let p5=T<80.8?[lerp(720,845,prog(T,72.5,75)),lerp(230,268,prog(T,72.5,75))]:[lerp(845,904,lin(T,80.8,84.3)),lerp(268,304,lin(T,80.8,84.3))];
     out.push(H('sobrante',`<path d="M${p5[0].toFixed(1)},${p5[1].toFixed(1)} Q${(P.x-16).toFixed(1)},${Math.max(p5[1],240).toFixed(1)} ${(P.x-12).toFixed(1)},318" ${st(null,'transparent',18)}/><path d="M${p5[0].toFixed(1)},${p5[1].toFixed(1)} Q${(P.x-16).toFixed(1)},${Math.max(p5[1],240).toFixed(1)} ${(P.x-12).toFixed(1)},318" ${st(null,'var(--rnaI)',9)}/>`));
-    if(T<79)L('sobrante',p5[0]-10,p5[1]+30,'ARN sobrante','end',p5[0],p5[1]+8,'lb',lin(T,73.5,74.5));
+    if(T<79)L('sobrante',p5[0]+18,p5[1]-18,'ARN sobrante','start',p5[0]+6,p5[1]-6,'lb',lin(T,73.5,74.5));
     if(T>=80){const xo=Math.min(lin(T,80,80.8),1-lin(T,85,85.5));out.push(H('xrn2',`<g style="opacity:${xo.toFixed(2)}">${pac(p5[0]-14,p5[1]-2,14,18+16*Math.abs(Math.sin(T*9)))}</g>`));L('xrn2',p5[0]-30,p5[1]-24,'ribonucleasa','end',p5[0]-18,p5[1]-14,'lb',xo);}
    }
   }
-  if(T>=69.5&&T<75.5){const p=prog(T,69.5,71),fo=1-lin(T,74.5,75.5);const ex=lerp(600,688,p),ey=lerp(60,196,p);
+  if(T>=69.5&&T<75.5){const p=prog(T,69.5,71),fo=1-lin(T,74.5,75.5);const ex=lerp(600,688,p),ey=lerp(120,196,p);
    out.push(H('enzcorte',`<g style="opacity:${fo.toFixed(2)}"><rect x="${(ex-24).toFixed(1)}" y="${(ey-11).toFixed(1)}" width="26" height="22" rx="7" ${st('var(--cut)')}/><rect x="${(ex+2).toFixed(1)}" y="${(ey-9).toFixed(1)}" width="22" height="18" rx="7" ${st('var(--cut)',null,0,'opacity:.8')}/></g>`));
-   L('enzcorte',ex-34,ey-18,'enzimas de corte','end',ex-20,ey-10,'lb',fo*p);
+   L('enzcorte',ex-34,ey-42,'enzimas de corte','end',ex-20,ey-12,'lb',fo*p);
    if(T>71.5&&T<72.6)out.push(`<path d="M712,206 L732,224 M732,206 L712,224" ${st(null,'var(--bad)',3)}/>`);}
   /* caperuza y XRN2 (ch5) */
   if(T>=44&&T<89){const p=prog(T,44,47);const cx=lerp(360,421,p),cy=lerp(150,230,p);
-   out.push(H('cap',`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" ${st('var(--cap)')}/><text x="${cx.toFixed(1)}" y="${(cy+5).toFixed(1)}" text-anchor="middle" class="lb-in" style="font-size:12px">G</text>`));
+   out.push(H('cap',`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="12" ${st('var(--cap)')}/><text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="lb-in" style="font-size:12px">G</text>`));
    L('cap',cx,cy-34,'caperuza 5′','middle',cx,cy-14);}
   if(T>=47.5&&T<52){const x=T<49.5?lerp(300,393,prog(T,47.5,49.5)):lerp(393,330,prog(T,49.5,51));const xo=1-lin(T,51,52);
    out.push(H('xrn2',`<g style="opacity:${xo.toFixed(2)}">${pac(x,230,14,18+16*Math.abs(Math.sin(T*9)))}${T>49.3&&T<51.5?'<text x="400" y="210" class="xx">×</text>':''}</g>`));
    L('xrn2',360,272,'ribonucleasa (XRN2)','middle',null,null,'lb',xo);}
+  {const fl=t=>t.replace(/<text x="([-\d.]+)" y="([-\d.]+)"/g,(m,x,y)=>`<text x="${x}" y="${y}" transform="matrix(1,0,0,-1,0,${(2*+y).toFixed(1)})"`);
+   const mo=out.splice(o0).join(''),ml=lab.splice(l0).join('');
+   if(mo)out.push(`<g transform="matrix(1,0,0,-1,0,674)">${fl(mo)}</g>`);if(ml)lab.push(`<g transform="matrix(1,0,0,-1,0,674)">${fl(ml)}</g>`);}
   /* ribonucleótidos */
   if(P&&P.act&&T>31.5&&T<84){let g='';for(let i=0;i<6;i++){const th=.5+i*.42,f=((T*.8+i/6)%1);const r=(1-f)*105;const x=P.x+Math.cos(Math.PI+th)*r*.9,y=P.y-22-Math.abs(Math.sin(th))*r*.7;g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" ${st('var(--rna)',null,0,`opacity:${(Math.sin(Math.PI*f)*.85).toFixed(2)}`)}/>`}
    out.push(H('rntp',g));if(T<43)L('rntp',P.x-70,262,'ribonucleótidos','end',null,null,'lb',lin(T,32,33)*(1-lin(T,42,43)));}
@@ -968,7 +972,7 @@ function renderAt(T,opt){
   out.push('</g>');
  }
  if(opB>0.01){
-  out.push(`<g style="opacity:${opB.toFixed(2)}">`);
+  const lB=lab.length;out.push(`<g style="opacity:${opB.toFixed(2)}" transform="translate(0,79)">`);
   out.push(H('envoltura',`<rect x="548" y="20" width="24" height="190" ${st('var(--grid)')}/><rect x="548" y="290" width="24" height="190" ${st('var(--grid)')}/><path d="M548,20 L548,210 M572,20 L572,210 M548,290 L548,480 M572,290 L572,480" ${st(null,'var(--dna)',4)}/>`));
   out.push(H('poro',`<rect x="540" y="200" width="40" height="15" rx="7" ${st('var(--ribo)')}/><rect x="540" y="285" width="40" height="15" rx="7" ${st('var(--ribo)')}/>`));
   out.push(H('adn',ribbon('M40,430 L480,430','var(--dna)')));
@@ -982,6 +986,7 @@ function renderAt(T,opt){
   L('arnm',hx-150,226,'ARNm maduro');L('cap',hx,300,'caperuza 5′','middle',hx,264);L('ribosoma',880,330,'ribosoma (traducción)');
   L('poro',598,348,'poro nuclear','start',576,300);L('envoltura',530,120,'envoltura nuclear','end',546,120);
   L('cola',hx-336,286,'cola poli(A)');L('adn',260,402,'ADN: se queda en el núcleo');
+  {const ml=lab.splice(lB).join('');if(ml)lab.push(`<g transform="translate(0,79)">${ml}</g>`);}
   out.push('</g>');
  }
  return out.join('')+lab.join('');
@@ -1276,7 +1281,7 @@ const PROC_SVG=`<svg viewBox="0 0 720 300" role="img" aria-label="Una molécula 
 const ABS=[{q:AB_Q,m:AB_M,svg:()=>`<div class="mini ab">${AB_SVG}</div>`},
  {q:'Las imágenes A y B muestran el mismo gen en dos momentos de la iniciación. Explique qué cambió de A a B, qué estructuras participan y para qué sirve ese cambio.',
   m:'En A, la TBP, los factores basales y la ARN polimerasa II ya están en el promotor, pero la polimerasa aún no empieza. En B, un factor de transcripción regulatorio (FTR) se unió al enhancer (río arriba, en la región intergénica), el ADN se dobló y la proteína mediadora conectó el complejo del enhancer con el del promotor. Ese cambio activa a la ARN polimerasa II para que comience la transcripción.',
-  svg:()=>`<div class="abpair"><figure><figcaption>A</figcaption><svg viewBox="0 0 1000 500" role="img" aria-label="Imagen A">${renderAt(20.5,{labels:false,interactive:false})}</svg></figure><figure><figcaption>B</figcaption><svg viewBox="0 0 1000 500" role="img" aria-label="Imagen B">${renderAt(29.5,{labels:false,interactive:false})}</svg></figure></div>`}];
+  svg:()=>`<div class="abpair"><figure><figcaption>A</figcaption><svg viewBox="0 0 1000 658" role="img" aria-label="Imagen A">${renderAt(20.5,{labels:false,interactive:false})}</svg></figure><figure><figcaption>B</figcaption><svg viewBox="0 0 1000 658" role="img" aria-label="Imagen B">${renderAt(29.5,{labels:false,interactive:false})}</svg></figure></div>`}];
 
 /* ---------- EXAMEN ---------- */
 let EX=null;
@@ -1341,7 +1346,7 @@ function renderExam(){
   <div class="colB"><h4>Columna B</h4><ol>${E.parB.map((t,j)=>`<li><b>${L4[j]}.</b> ${esc(t)}</li>`).join('')}</ol></div></div>`,
   img:()=>`<p class="part">${P()} Parte. Análisis de imágenes. Vale 30 puntos.</p>
  <p class="pi">✓ Identifique las estructuras numeradas y explique su función. Vale 20 puntos (nombre 2 pts, función 2 pts).</p>
- <div class="mini"><svg viewBox="0 0 1000 500" role="img" aria-label="Diagrama numerado de la transcripción">${renderAt(E.sc.t,{labels:false,nums:E.nums,interactive:false})}</svg></div>
+ <div class="mini"><svg viewBox="0 0 1000 658" role="img" aria-label="Diagrama numerado de la transcripción">${renderAt(E.sc.t,{labels:false,nums:E.nums,interactive:false})}</svg></div>
  <div class="t3"><div class="h">N.º</div><div class="h">Nombre (2 pts)</div><div class="h">Función (2 pts)</div>
   ${E.ids.map((id,i)=>`<div class="n">${i+1}</div><div><input type="text" id="p3n_${i}" autocomplete="off" aria-label="Nombre de la estructura ${i+1}"><div class="corr" id="p3c_${i}"></div></div><div><input type="text" id="p3f_${i}" autocomplete="off" aria-label="Función de la estructura ${i+1}"><div id="p3ff_${i}"></div></div>`).join('')}</div>
  <p class="pi" style="margin-top:18px">✓ ${esc(E.ab.q)} Vale 10 puntos.</p>
@@ -1353,7 +1358,7 @@ function renderExam(){
  <div class="frows"><div class="frow"><div>Nombre del proceso 1 (2 pts)</div><div class="ins"><input type="text" id="pr1" autocomplete="off" aria-label="Nombre del proceso 1"><span class="corr" id="pr1c"></span></div></div>
   <div class="frow"><div>Nombre del proceso 2 (2 pts)</div><div class="ins"><input type="text" id="pr2" autocomplete="off" aria-label="Nombre del proceso 2"><span class="corr" id="pr2c"></span></div></div></div>
  <p class="pi" style="margin-top:14px">✓ El proceso 2 ampliado: escriba el nombre de las partes señaladas (2 pts cada una).</p>
- <div class="mini"><svg viewBox="0 0 1000 500" role="img" aria-label="Proceso 2 con partes señaladas">${renderAt(40,{labels:false,nums:E.p2nums,interactive:false})}</svg></div>
+ <div class="mini"><svg viewBox="0 0 1000 658" role="img" aria-label="Proceso 2 con partes señaladas">${renderAt(40,{labels:false,nums:E.p2nums,interactive:false})}</svg></div>
  <div class="frows">${E.p2ids.map((id,i)=>`<div class="frow"><div><b>${L4[i]}.</b></div><div class="ins"><input type="text" id="p2n_${i}" autocomplete="off" aria-label="Parte ${L4[i]}"><span class="corr" id="p2c_${i}"></span></div></div>`).join('')}</div>
  <p class="pi" style="margin-top:14px">✓ Explique los pasos del proceso 2. Vale 10 puntos.</p>
  <textarea id="pasosAns" aria-label="Pasos del proceso 2" style="min-height:150px"></textarea><div id="pasosFb"></div>`,
@@ -1606,7 +1611,7 @@ function renderLeer(){
  if(leerDone)return;leerDone=true;
  const canPrint=!(window.claude&&window.claude.use);
  const parts=STEPS.map((S,i)=>`<article class="card lpart" id="lp${i}"><div class="meta"><span>Parte ${i} de 9 · ${S.s}</span>${pills(S.src)}</div><h2>${S.t}</h2>
-  <div class="lfig"><svg viewBox="0 0 1000 500" role="img" aria-label="Imagen de la parte ${i}: ${esc(S.t)}">${renderAt(QT[i],{labels:true,interactive:false})}</svg></div>
+  <div class="lfig"><svg viewBox="0 0 1000 658" role="img" aria-label="Imagen de la parte ${i}: ${esc(S.t)}">${renderAt(QT[i],{labels:true,interactive:false})}</svg></div>
   ${S.h}
   <div class="who"><span class="lbl">Componentes de esta parte</span></div>
   <div class="comps">${S.who.map(id=>compCard(id,i)).join('')}</div>
