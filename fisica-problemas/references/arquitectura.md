@@ -31,6 +31,7 @@ Lo que sigue vale para las dos; las secciones nuevas están al final.
 | `TEMPLATE` (notas) | Plantilla del método | Los pasos del método de la guía |
 | `.credit` | Pie | "Basado en la guía y la práctica de <tema> de Física 10.º…" |
 | `drawScene` → `launcher()` y `ball()` | Escenas | Agrega piezas si el tema las necesita (`references/escenas.md`) |
+| Desde `const tfmt=` hasta `function drawMini(` | Escenas de la plantilla de MCU | Se reemplazan por `assets/animacion/motor-cine.js` + la escena del tema (`references/animaciones.md`) |
 
 No cambies: reproductor de problemas (`renderProb`, pistas, intentos, `checkNum`), calculadora y notas, confeti y temblor, colores por bloque, pestañas, guardado (`save`, `initRemote`).
 

@@ -1,6 +1,6 @@
 ---
 name: fisica-problemas
-description: Convierte un tema de física de la escuela con problemas de cálculo (MCU, tiro parabólico, MRU, MRUV, caída libre, plano inclinado, dinámica, energía…) en una app web de práctica en español. Parte de la guía, la hoja de práctica y la clave del profesor (PDF o fotos) y arma problemas que se generan solos con datos nuevos y coinciden con la clave, con pistas, solución paso a paso explicada con palabras, simulación animada, teoría por modelos, los modelos esenciales resumidos, la resolución de cada problema de la hoja de 2 o 3 formas, ejercicios de armar diagramas de resolución, problemas extra inventados, calculadora y notas. Después la publica en GitHub y Vercel (y en claude.ai si el usuario quiere) y prepara el archivo para el Aula de Ciencias. Úsala siempre que el usuario quiera practicar o estudiar problemas de física con números, pase una guía, práctica o clave de física, o pida "hazme una app para practicar problemas", "que expliques cómo resolverlos de varias formas", "problemas infinitos de física" o "una app como la de MCU / movimiento parabólico", aunque no diga "skill de física". Para temas de biología o procesos sin cálculos usa escuela-ciencias.
+description: Convierte un tema de física de la escuela con problemas de cálculo (MCU, tiro parabólico, MRU, MRUV, caída libre, plano inclinado, dinámica, energía…) en una app web de práctica en español. Parte de la guía, la hoja de práctica y la clave del profesor (PDF o fotos) y arma problemas que se generan solos con datos nuevos y coinciden con la clave, con pistas, solución paso a paso explicada con palabras, simulación animada de cine (cámara que sigue, dibujos propios, efectos, controles de video y fondo animado), teoría por modelos, los modelos esenciales resumidos, la resolución de cada problema de la hoja de 2 o 3 formas, ejercicios de armar diagramas de resolución, problemas extra inventados, calculadora y notas. Después la publica en GitHub y Vercel (y en claude.ai si el usuario quiere) y prepara el archivo para el Aula de Ciencias. Úsala siempre que el usuario quiera practicar o estudiar problemas de física con números, pase una guía, práctica o clave de física, o pida "hazme una app para practicar problemas", "que expliques cómo resolverlos de varias formas", "problemas infinitos de física" o "una app como la de MCU / movimiento parabólico", aunque no diga "skill de física". Para temas de biología o procesos sin cálculos usa escuela-ciencias.
 ---
 
 # Skill de física: problemas
@@ -56,6 +56,7 @@ Resume en el chat qué tendrá la app y pregunta con opciones (marca una como re
 - **Diseño**: Órbita (oscuro con anillos, vidrio y neón; arranca oscuro y tiene botón ☀️/🌙), papel milimetrado (el de parabólico), constelación (`scripts/estilo_constelacion.py`) o **Minimal** (`assets/estilo-minimal.css`, el de MRUV y caída libre: fondo casi negro #09090b, acento lima #c6f432, letra Inter, bordes finos, sin degradados; botón ☀️/🌙). Si dice "haz algo nuevo y creativo" o "más moderno", propón 3 estilos con vista previa.
 - **Cuántas apps** si los documentos traen dos temas (por ejemplo MRUV y caída libre): una app por tema o una sola.
 - **Problemas extra**: si quiere 10 problemas extra inventados.
+- **Fondo animado**: propón 3 o 4 ideas de fondo con el tema (por ejemplo corredores estroboscópicos para MRUV o lluvia para caída libre), distintas en cada app, y que elija.
 - **Publicación**: GitHub + Vercel, Aula de Ciencias, claude.ai. Si es GitHub, pídele el **nombre del repo** y pásale ya el enlace para crearlo (`references/publicar.md`).
 - **Nivel de detalle** de las explicaciones y **qué modelos** considera esenciales.
 
@@ -63,10 +64,10 @@ Si el usuario ya dijo exactamente lo que quiere, no repitas preguntas.
 
 ### Fase 3: Construir la app
 
-Parte de `assets/plantilla-mcu.html` y cambia el contenido del tema. Lee `references/arquitectura.md` para saber qué reemplazar y qué conservar, y `references/escenas.md` para las escenas.
+Parte de `assets/plantilla-mcu.html` y cambia el contenido del tema. Lee `references/arquitectura.md` para saber qué reemplazar y qué conservar, `references/escenas.md` para las escenas y **`references/animaciones.md`** para el nivel de animación que se espera.
 
 1. **Núcleo** (`<script id="core">`): funciones del modelo, `BLOCKS`, generadores (`gen`), `PRACTICA`, `EXTRA`, `MCQ` y `GRAPHS`. Los pasos de cada solución llevan su párrafo `sexp` con palabras (`references/soluciones.md`).
-2. **Escenas**: una por tipo de situación, según la historia del enunciado.
+2. **Escenas**: una por tipo de situación, según la historia del enunciado. Usa siempre el motor `assets/animacion/motor-cine.js` y toma como modelo las escenas de `assets/animacion/ejemplos/`: ambiente según la historia, dibujos propios, cámara que sigue, efectos en cada evento, HUD, gráfica en vivo, controles y cámara lenta. Agrega el fondo animado que eligió el usuario. Que no queden básicas: el tamaño del archivo no importa.
 3. **Resumen, Teoría, Modelos** (`ESS`), **Resolución** (`RESOL`) y **Diagramas** (`DIAG`): ver `references/resolucion.md` y `references/modelos-y-diagramas.md`.
 4. **Desarrollo** (`DESA` y `renderDesa`): ver `references/desarrollo.md`. La plantilla todavía no lo trae: agrégalo siempre.
 5. Calculadora en el modo de ángulo que use el tema (RAD para MCU) y conversor de unidades si el tema lo pide.
@@ -77,6 +78,8 @@ Antes de entregar:
 - `node scripts/verificar.js app.html practica-esperada.json`: la hoja coincide con la clave y los generadores no dan problemas.
 - `node scripts/probar_secciones.js app.html`: pestañas, problemas fijos y extra, Resolución y Diagramas.
 - Abre una pregunta de Desarrollo en el navegador: escribe, "Ver respuesta modelo", marca ideas y "Listo".
+- `node scripts/escenas_animadas.js app.html <clave-tema> dark|light <carpeta>`: todas las escenas en 3 momentos, sin errores. Prueba también en celular (390 px).
+- `node scripts/video_escenas.js …`: graba un video de las animaciones, pásalo a mp4 y envíaselo al usuario.
 - `node scripts/capturas.js app.html <carpeta>`: mira las escenas (claro y oscuro) y el recorrido en el celular. Corrige piezas encimadas o fuera de escala.
 - `node scripts/revisar_texto.js app.html "Apellido" "Colegio"` y una búsqueda de "guía", "clave", "hoja", "de clase": nada que aluda a los documentos.
 

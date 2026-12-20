@@ -1,5 +1,7 @@
 # Escenas de la simulación
 
+> Para MRUV, caída libre y cualquier tema nuevo, el nivel de animación esperado y el motor compartido están en `references/animaciones.md`. Este archivo describe las escenas de las plantillas de parabólico y MCU.
+
 `drawScene(canvas, scene, prog)` dibuja el problema. `prog = null` es la vista previa (listo para lanzar, sin trayectoria), `0…1` es la animación y `1` el estado final. La línea de tiempo (`sceneTimeline`) tiene tres partes: **impulso** (t < 0: la persona echa el brazo atrás, la catapulta se tensa, la mecha se quema, la canica rueda por la mesa, el dron llega volando, el delfín sube desde el agua), **vuelo** (0 ≤ t ≤ t_max) y **después** (rebote con pérdida de energía, polvo, salpicadura y ondas).
 
 ## Ilustración detallada (lo que pidió el usuario: "más real, menos minimalista")
