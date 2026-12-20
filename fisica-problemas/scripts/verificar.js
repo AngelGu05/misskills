@@ -40,7 +40,7 @@ if (expPath) {
       const fd = pr.fields.find(x => x.k === k);
       if (!fd) { dif.push(`${k}: no existe esa casilla`); continue; }
       const got = fd.type === 'choice' ? fd.options[fd.ans] : fd.ans.toFixed(fd.dec);
-      const want = String(v).replace('−', '-');
+      const want = fd.type === 'choice' ? String(v) : String(v).replace(/−/g, '-');
       if (fd.type === 'choice' ? got !== want : Number(got) !== Number(want)) dif.push(`${k}: app ${got} · hoja ${want}`);
     }
     if (dif.length) { fallas++; console.log(`✗ Problema ${e.n} (${p.t}): ${dif.join('; ')}`); } else ok++;

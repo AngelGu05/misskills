@@ -15,7 +15,7 @@ Convierte la guía, la hoja de práctica y la clave de un tema de física en una
 | **Resumen** | La guía en ~12 ideas, tarjetas de repaso que se voltean y un laboratorio con controles y gráficas en vivo |
 | **Modelos** | Los N modelos esenciales (en MCU, 6): qué dicen, por qué son así y qué fórmulas salen despejando |
 | **Teoría** | Una ficha por modelo: fórmulas, cuándo usarlo, cómo, ejemplo resuelto, "Cuidado" y pregunta rápida; "¿Qué modelo uso?" |
-| **Practicar** (abre aquí) | Bloques I–IV con problemas sin límite; Conceptos y gráficas; Mis errores; los problemas de la hoja con sus datos exactos; los problemas extra |
+| **Practicar** (abre aquí) | Bloques I–IV con problemas sin límite; Conceptos y gráficas; Mis errores; **Desarrollo** (preguntas para responder por escrito); los problemas de la hoja con sus datos exactos; los problemas extra |
 | **Resolución** | Cada problema de la hoja (y los extra) resuelto de 2 o 3 formas, con datos, incógnitas, qué significa cada letra y cada operación explicada con palabras |
 | **Diagramas** | Ejercicios de armar el plan de resolución (ordenar pasos, completar huecos o elegir el diagrama correcto) con la explicación de cada paso |
 
@@ -23,7 +23,8 @@ El usuario es un estudiante de secundaria (10.º grado, Panamá) que la usa con 
 
 ## Principios (por qué importan)
 
-- **Pregunta antes de empezar.** El usuario lo pidió explícitamente ("recuerda hacerme preguntas de cómo quiero la página, antes de empezar"). Usa la herramienta de preguntas con opciones y una recomendada, y pregunta también antes de cada sección nueva grande.
+- **Pregunta SIEMPRE antes de construir.** El usuario lo pidió varias veces ("recuerda hacerme preguntas de cómo quiero la página, antes de empezar"). Aunque solo mande los documentos, no escribas código hasta haber hecho las preguntas de la Fase 2 con la herramienta de preguntas (opciones y una recomendada): cuántas apps, diseño, publicación, nombre del repo y problemas extra. No supongas el diseño. Pregunta también antes de cada sección nueva grande.
+- **Siempre lleva preguntas de desarrollo.** El usuario las pidió para estudiar las pruebas escritas: ~10–12 preguntas que se responden con una explicación, con respuesta modelo y una lista de ideas clave para autoevaluarse. Van en Practicar aunque no las mencione. Ver `references/desarrollo.md`.
 - **Los problemas de la hoja deben dar exactamente los resultados de la clave.** Cada problema entra en `PRACTICA` con sus datos exactos y se comprueba con `scripts/verificar.js`. Si algo no coincide, el error está en tu generador.
 - **Explica con palabras, para quien no entiende.** Sus compañeros no entendían las soluciones solo con fórmulas. Cada paso dice qué se hace y por qué. Cada operación se nombra ("pasamos multiplicando", "sacamos factor común", "restamos los arcos ya que…"). Cada fórmula despejada o combinada dice de dónde sale. Ver `references/soluciones.md` y `references/resolucion.md`.
 - **Incógnitas claras.** Las preguntas empiezan con un verbo (Calcula, Determina, Deduce, Explica) bajo "Qué te piden". En Resolución van los cuadros Datos, Incógnitas y **"Qué significa cada letra"**: nunca uses una letra (como C) sin definirla.
@@ -52,7 +53,9 @@ El usuario es un estudiante de secundaria (10.º grado, Panamá) que la usa con 
 Resume en el chat qué tendrá la app y pregunta con opciones (marca una como recomendada):
 
 - **Dónde va cada sección** (pestaña propia, dentro de otra…).
-- **Diseño**: Órbita (oscuro con anillos, vidrio y neón; arranca oscuro y tiene botón ☀️/🌙), papel milimetrado (el de parabólico) o constelación (`scripts/estilo_constelacion.py`). Si dice "haz algo nuevo y creativo", propón 3 estilos con vista previa.
+- **Diseño**: Órbita (oscuro con anillos, vidrio y neón; arranca oscuro y tiene botón ☀️/🌙), papel milimetrado (el de parabólico), constelación (`scripts/estilo_constelacion.py`) o **Minimal** (`assets/estilo-minimal.css`, el de MRUV y caída libre: fondo casi negro #09090b, acento lima #c6f432, letra Inter, bordes finos, sin degradados; botón ☀️/🌙). Si dice "haz algo nuevo y creativo" o "más moderno", propón 3 estilos con vista previa.
+- **Cuántas apps** si los documentos traen dos temas (por ejemplo MRUV y caída libre): una app por tema o una sola.
+- **Problemas extra**: si quiere 10 problemas extra inventados.
 - **Publicación**: GitHub + Vercel, Aula de Ciencias, claude.ai. Si es GitHub, pídele el **nombre del repo** y pásale ya el enlace para crearlo (`references/publicar.md`).
 - **Nivel de detalle** de las explicaciones y **qué modelos** considera esenciales.
 
@@ -65,13 +68,15 @@ Parte de `assets/plantilla-mcu.html` y cambia el contenido del tema. Lee `refere
 1. **Núcleo** (`<script id="core">`): funciones del modelo, `BLOCKS`, generadores (`gen`), `PRACTICA`, `EXTRA`, `MCQ` y `GRAPHS`. Los pasos de cada solución llevan su párrafo `sexp` con palabras (`references/soluciones.md`).
 2. **Escenas**: una por tipo de situación, según la historia del enunciado.
 3. **Resumen, Teoría, Modelos** (`ESS`), **Resolución** (`RESOL`) y **Diagramas** (`DIAG`): ver `references/resolucion.md` y `references/modelos-y-diagramas.md`.
-4. Calculadora en el modo de ángulo que use el tema (RAD para MCU) y conversor de unidades si el tema lo pide.
+4. **Desarrollo** (`DESA` y `renderDesa`): ver `references/desarrollo.md`. La plantilla todavía no lo trae: agrégalo siempre.
+5. Calculadora en el modo de ángulo que use el tema (RAD para MCU) y conversor de unidades si el tema lo pide.
 
-Cantidades orientativas: 15–20 generadores con 2–4 historias cada uno, todos los problemas de la hoja, ~30 preguntas de concepto, una ficha de Teoría por modelo (8–10), 5–6 modelos esenciales, 2–3 formas por problema en Resolución, ~15 ejercicios de diagramas, ~14 tarjetas de repaso y 10 problemas extra si los pide.
+Cantidades orientativas: 15–20 generadores con 2–4 historias cada uno, todos los problemas de la hoja, ~30 preguntas de concepto, una ficha de Teoría por modelo (8–10), 5–6 modelos esenciales, 2–3 formas por problema en Resolución, ~15 ejercicios de diagramas, ~14 tarjetas de repaso, 10–12 preguntas de desarrollo y 10 problemas extra si los pide.
 
 Antes de entregar:
 - `node scripts/verificar.js app.html practica-esperada.json`: la hoja coincide con la clave y los generadores no dan problemas.
 - `node scripts/probar_secciones.js app.html`: pestañas, problemas fijos y extra, Resolución y Diagramas.
+- Abre una pregunta de Desarrollo en el navegador: escribe, "Ver respuesta modelo", marca ideas y "Listo".
 - `node scripts/capturas.js app.html <carpeta>`: mira las escenas (claro y oscuro) y el recorrido en el celular. Corrige piezas encimadas o fuera de escala.
 - `node scripts/revisar_texto.js app.html "Apellido" "Colegio"` y una búsqueda de "guía", "clave", "hoja", "de clase": nada que aluda a los documentos.
 
