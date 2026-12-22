@@ -141,7 +141,7 @@ function drawRecta(c,w,h,sc,prog,K,cam){
   /* tablero */
   if(prog!=null){const s0=info[0].s,fr=Math.min(1,Math.abs(s0.v)/vmax);gauge(c,40,wy0+40,26,fr,K,dk,'|v|');
     boxT(c,(mv[0].lab?mv[0].lab+': ':'')+'v = '+fmtV(s0.v)+'   Δx = '+fmtX(s0.x-mv[0].x0,km),78,wy0+20,dk,K);
-    const av=s0.a*s0.v,st2=Math.abs(s0.v)<1e-9?(Math.abs(s0.a)>1e-9?['ARRANCA',K.acc,'#0a0a0a']:['EN REPOSO','#71717a','#fff']):av>0?['ACELERA',K.acc,'#0a0a0a']:av<0?['FRENA',K.fl,'#0a0a0a']:['VELOCIDAD CONSTANTE',K.c[1],'#0a0a0a'];chip(c,st2[0],78,wy0+30,st2[1],dk?st2[2]:'#fff');
+    const av=s0.a*s0.v,st2=Math.abs(s0.v)<1e-9?(Math.abs(s0.a)>1e-9?['ARRANCA',K.acc,K.bg]:['EN REPOSO','#71717a','#fff']):av>0?['ACELERA',K.acc,K.bg]:av<0?['FRENA',K.fl,'#0a0a0a']:['VELOCIDAD CONSTANTE',K.c[1],'#0a0a0a'];chip(c,st2[0],78,wy0+30,st2[1],dk?st2[2]:'#fff');
     pill(c,w-8,wy0+6,tfmt(t),K,'right');if(follow){c.fillStyle=dk?'rgba(9,9,11,.6)':'rgba(255,255,255,.7)';c.font='700 9px '+css('--f-mono');c.textAlign='right';c.fillText('🎥 cámara siguiendo',w-10,wy0+42)}}
   else boxT(c,'Toca "Ver simulación" al terminar',8,wy0+20,dk,K,null,'11px '+css('--f-body'));
   /* minimapa de toda la pista */

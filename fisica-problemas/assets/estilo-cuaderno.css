@@ -1,0 +1,16 @@
+
+/* ===== Estilo "Cuaderno con separadores": hoja cuadriculada, títulos con serif, pestañas de color en cada bloque ===== */
+:root{--f-display:"Fraunces",Georgia,"Times New Roman",serif;--r:12px;--tab-ink:#ffffff}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid-ln) 1px,transparent 1px),linear-gradient(90deg,var(--grid-ln) 1px,transparent 1px);background-size:28px 28px}
+#fondoCv{opacity:.55}
+.hero h1,h1,h2,.blockcard h3{font-family:var(--f-display);font-weight:600;letter-spacing:-.015em}
+.hero h1{font-weight:600;letter-spacing:-.02em}
+.grad{color:var(--accent);font-style:italic;font-weight:500}
+.eyebrow{color:var(--accent);letter-spacing:.1em;font-size:11px}
+.blockcard{overflow:visible;margin-top:16px;border-radius:0 12px 12px 12px!important;border:1px solid var(--line)!important;box-shadow:0 10px 24px -18px rgba(0,0,0,.35);background:var(--surface);padding-top:18px}
+.blockcard .roman{position:absolute;top:-25px;left:-1px;padding:4px 14px 3px;border-radius:10px 10px 0 0;background:var(--bc,var(--accent));color:var(--tab-ink);font-family:var(--f-body);font-size:11.5px;font-weight:700;letter-spacing:.03em}
+.top{background:color-mix(in srgb,var(--bg) 90%,transparent);border-bottom:1px solid var(--line)}
+nav.tabs{border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:0 14px 30px -18px rgba(0,0,0,.45)}
+:root{--bg:#f4f1ea;--bg2:#ece7dc;--surface:#fffdf8;--surface-2:#f4f1ea;--ink:#1d2433;--muted:#5d6270;--line:#e4ddce;--accent:#2b59c3;--accent-soft:#dfe7fb;--on-accent:#ffffff;--grid-ln:rgba(43,89,195,.07);--glass:#f4f1ea;--glass2:#fffdf8;--ring:#e4ddce}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#13161d;--bg2:#171b23;--surface:#1a1e28;--surface-2:#212635;--ink:#ebe8e1;--muted:#9aa0ad;--line:#2b3142;--accent:#8fb0ff;--accent-soft:#1e2a48;--on-accent:#0d1220;--grid-ln:rgba(143,176,255,.055);--glass:#212635;--glass2:#1a1e28;--ring:#2b3142;--tab-ink:#0b0d12}}
+:root[data-theme="dark"]{--bg:#13161d;--bg2:#171b23;--surface:#1a1e28;--surface-2:#212635;--ink:#ebe8e1;--muted:#9aa0ad;--line:#2b3142;--accent:#8fb0ff;--accent-soft:#1e2a48;--on-accent:#0d1220;--grid-ln:rgba(143,176,255,.055);--glass:#212635;--glass2:#1a1e28;--ring:#2b3142;--tab-ink:#0b0d12}

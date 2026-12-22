@@ -103,7 +103,7 @@ function drawVertical(c,w,h,sc,prog,K,cam){
     info.forEach(o=>{c.fillStyle=o.col;c.beginPath();c.arc(ax,AY(o.s.y),4,0,TAU);c.fill();c.strokeStyle=dk?'#09090b':'#fff';c.lineWidth=1.3;c.stroke()})}
   if(prog!=null){const s0=info[0].s;gauge(c,sw-58,top+30,20,Math.min(1,Math.abs(s0.v)/vmax),K,dk,'|v|');
     boxT(c,(mv[0].lab?mv[0].lab+': ':'')+'y = '+fmtY(s0.y)+'  v = '+fmtV(s0.v),40,top+16,dk,K);
-    const land0=info[0].land&&t>=info[0].land.t,st2=land0?['EN EL SUELO','#71717a','#fff']:t<(mv[0].t0||0)?['ESPERA','#71717a','#fff']:Math.abs(s0.v)<1e-6?['v = 0',K.acc,'#0a0a0a']:s0.v>0?['SUBE Y FRENA',K.c[1],'#0a0a0a']:['BAJA Y ACELERA',K.fl,'#0a0a0a'];chip(c,st2[0],40,top+24,st2[1],dk?st2[2]:'#fff')}
+    const land0=info[0].land&&t>=info[0].land.t,st2=land0?['EN EL SUELO','#71717a','#fff']:t<(mv[0].t0||0)?['ESPERA','#71717a','#fff']:Math.abs(s0.v)<1e-6?['v = 0',K.acc,K.bg]:s0.v>0?['SUBE Y FRENA',K.c[1],'#0a0a0a']:['BAJA Y ACELERA',K.fl,'#0a0a0a'];chip(c,st2[0],40,top+24,st2[1],dk?st2[2]:'#fff')}
   else boxT(c,'Toca "Ver simulación" al terminar',40,top+16,dk,K,null,'11px '+css('--f-body'));
   const gx0=sw+34,gx1=w-10,gy0=top+44,gy1=bot-14;if(gx1-gx0<60)return;
   if(prog!=null)pill(c,w-8,top,tfmt(t),K,'right');

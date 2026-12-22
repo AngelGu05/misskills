@@ -73,6 +73,8 @@ Canvas fijo `#fondoCv` detrás de todo, con un tema distinto para cada app: prop
 
 ## Errores ya vistos
 
+- Las etiquetas de estado con fondo de acento llevan el texto en `K.bg`, no en negro fijo: con la tinta azul del estilo cuaderno, el negro no se leía.
+
 - Un fondo con `body::before` no se ve en la plantilla, porque ese elemento mide 0 de alto. Usa el canvas.
 - Los fantasmas del tren parecían más carros: van sin fantasmas.
 - En "compara alturas", el segundo objeto flotaba: se agregaron torres.
