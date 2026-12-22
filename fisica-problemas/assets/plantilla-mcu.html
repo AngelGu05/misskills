@@ -2202,7 +2202,7 @@ function renderPracticar(){
   const v=$('#v-practicar');
   const bl=[1,2,3,4].map(b=>{const g2=GENS.filter(x=>x.block===b);return`<button class="blockcard b${b}" data-block="${b}"><span class="roman">Bloque ${['','I','II','III','IV'][b]}</span><h3>${BLOCKS[b]}</h3><span class="small muted">${g2.map(x=>x.name).join(' · ')}</span></button>`}).join('');
   const weak=Object.entries(ST.stats).filter(([k,s])=>GEN(k)&&s.a>s.c).length;
-  v.innerHTML=`<div class="hero"><div class="eyebrow">Práctica libre</div><h1>Problemas <span class="grad">sin límite</span></h1><p class="muted">Cada problema se genera con datos nuevos: nunca se acaban.</p></div>
+  v.innerHTML=`<div class="hero"><div class="eyebrow">Práctica libre</div><h1>Problemas <span class="grad">sin límite</span></h1></div>
   <div class="blocks">${bl}
     <button class="blockcard b5" data-block="c"><span class="roman">Conceptos</span><h3>Preguntas rápidas y gráficas</h3><span class="small muted">${MCQ.length} preguntas de concepto + reconocer gráficas</span></button>
     <button class="blockcard" data-block="e" style="--bc:var(--flame);--bcs:var(--flame-soft)"><span class="roman">Repaso</span><h3>Mis errores</h3><span class="small muted">Te saca más de los tipos de problema donde fallaste.</span><span class="acc">${weak?weak+' tipos por reforzar':'Nada pendiente todavía'}</span></button>

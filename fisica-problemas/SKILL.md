@@ -81,6 +81,7 @@ Antes de entregar:
 - `node scripts/escenas_animadas.js app.html <clave-tema> dark|light <carpeta>`: todas las escenas en 3 momentos, sin errores. Prueba también en celular (390 px).
 - `node scripts/video_escenas.js …`: graba un video de las animaciones, pásalo a mp4 y envíaselo al usuario.
 - `node scripts/capturas.js app.html <carpeta>`: mira las escenas (claro y oscuro) y el recorrido en el celular. Corrige piezas encimadas o fuera de escala.
+- Debajo de "Problemas sin límite" no va ninguna frase (el usuario pidió quitar "Cada problema se genera con datos nuevos: nunca se acaban."); las plantillas ya no la traen.
 - `node scripts/revisar_texto.js app.html "Apellido" "Colegio"` y una búsqueda de "guía", "clave", "hoja", "de clase": nada que aluda a los documentos.
 
 ### Fase 4: Publicar
