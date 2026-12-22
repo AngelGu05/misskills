@@ -1,12 +1,12 @@
 /* ===== Diseño "Minimal": negro, un solo acento lima, bordes finos y tipografía Inter ===== */
 :root{
-  --bg:#fafafa; --bg2:#f4f4f5; --surface:#ffffff; --surface-2:#f4f4f5; --ink:#09090b; --muted:#52525b; --line:#e4e4e7; --grid:transparent;
+  --bg:#eef2e3; --bg2:#e6ebd7; --surface:#f8faf1; --surface-2:#eef2e3; --ink:#09090b; --muted:#4f5646; --line:#d6dec2; --grid:transparent;
   --accent:#4d7c0f; --accent-soft:#ecfccb; --on-accent:#ffffff; --flame:#c2410c; --flame-soft:#ffedd5;
   --good:#15803d; --good-soft:#dcfce7; --bad:#be123c; --bad-soft:#ffe4e6; --ice:#4338ca;
   --f-display:"Inter","Segoe UI",system-ui,sans-serif; --f-body:"Inter","Segoe UI",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --r:14px;
   --c1:#4d7c0f; --c1s:#ffffff; --c2:#0369a1; --c2s:#ffffff; --c3:#a21caf; --c3s:#ffffff; --c4:#c2410c; --c4s:#ffffff; --c5:#a16207; --c5s:#ffffff;
-  --on-bc:#ffffff; --deco-op:1; --glass:#f4f4f5; --glass2:#ffffff; --glow:none; --ring:#e4e4e7; --blur:none;
+  --on-bc:#ffffff; --deco-op:1; --glass:#eef2e3; --glass2:#f8faf1; --glow:none; --ring:#d6dec2; --blur:none;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#09090b; --bg2:#0c0c0e; --surface:#111113; --surface-2:#18181b; --ink:#fafafa; --muted:#8b8b94; --line:#26262b; --grid:transparent;
